@@ -28,7 +28,7 @@ flowchart LR
 | Интерфейс | React 19, TypeScript, Vite, Tailwind CSS, shadcn/ui, Lucide React |
 | Данные и формы в браузере | TanStack Router, TanStack Query, клиент из OpenAPI, React Hook Form, Zod |
 | Разработка | uv, Ruff, пробная проверка типов через ty, pre-commit |
-| Проверки и запуск | pytest, pytest-asyncio, HTTPX, pytest-cov, Playwright, GitHub Actions, Docker Compose |
+| Проверки и запуск | pytest, pytest-asyncio, HTTPX, pytest-cov, GitHub Actions, Docker Compose. Playwright для дополнительного браузерного теста |
 
 ## Целевая структура
 
@@ -66,7 +66,7 @@ frontend/
     routes/{store,seller,admin}/
     hooks/
     lib/
-  tests/                      браузерные сценарии
+  tests/                      дополнительный браузерный тест
   Dockerfile
 .github/workflows/
 .env.example
