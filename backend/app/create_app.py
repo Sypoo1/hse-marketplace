@@ -7,6 +7,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from app.api.v1.router import router
 from app.core.config import Settings
 from app.core.errors import conflict, invalid_input
 from app.db.session import DB, make_engine
@@ -29,6 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await engine.dispose()
 
     app = FastAPI(title="HSE Marketplace", version="1.0", lifespan=lifespan)
+    app.include_router(router)
     app.state.settings = config
     app.add_exception_handler(RequestValidationError, invalid_input)
     app.add_exception_handler(IntegrityError, conflict)
