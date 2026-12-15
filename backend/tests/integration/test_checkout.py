@@ -62,6 +62,36 @@ async def test_checkout_conflict_preserves_all(client, seller, admin, buyer, poi
         assert retry.json()["total"] == a["price"] + 321
 
 
+async def test_hidden_item_blocks_new_sales_only(client, admin, seller, buyer, point):
+    item = await create_product(client, seller, stock=3)
+    await add(client, buyer, item["id"])
+    req = await checkout_request(client, buyer, point)
+    order = (await client.post("orders", **req)).json()
+    await add(client, buyer, item["id"])
+    attempt = await checkout_request(client, buyer, point)
+    path = f"products/{item['id']}"
+    hidden = await client.patch(f"admin/{path}", json={"is_hidden": True}, headers=admin)
+    assert hidden.status_code == 200 and not hidden.json()["available"]
+
+    conflict = await client.post("orders", **attempt)
+    assert conflict.status_code == 409
+    line = conflict.json()["detail"]["cart"]["items"][0]
+    assert line["product"] is None and line["issue"]
+    assert (await client.get("orders", headers=buyer)).json() == [order]
+    assert (await client.post("orders", **req)).json() == order
+    assert (await client.get(f"seller/{path}", headers=seller)).json()["stock"] == 2
+
+    part = order["parts"][0]
+    for status in ("ready", "received"):
+        res = await client.patch(
+            f"seller/orders/{part['id']}", headers=seller, json={"status": status}
+        )
+        assert res.status_code == 200
+    updated = (await client.get(f"orders/{order['id']}", headers=buyer)).json()
+    assert updated["parts"][0]["status"] == "received"
+    assert updated["parts"][0]["items"] == part["items"]
+
+
 async def test_last_unit(client, seller, buyer, point):
     another = await new_user(client)
     p = await create_product(client, seller, stock=1)
