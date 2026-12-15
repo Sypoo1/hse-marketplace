@@ -2,12 +2,14 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 
 from app.api.dependencies.auth import Shop
+from app.api.dependencies.cache import Store
 from app.db.session import DB
 from app.models.cart import PickupPoint
 from app.models.orders import Order, SellerOrder
 from app.schemas.common import Id
 from app.schemas.orders import PartOut, SaleOut, StatusUpdate
 from app.schemas.pickup import PickupOut
+from app.services.events import notify_order
 
 router = APIRouter(prefix="/seller/orders", tags=["Продажи"])
 NEXT_STATUS = {"new": "ready", "ready": "received"}
@@ -35,7 +37,9 @@ async def sales(shop: Shop, db: DB) -> list[SaleOut]:
 
 
 @router.patch("/{part_id}")
-async def update_status(part_id: Id, data: StatusUpdate, shop: Shop, db: DB) -> PartOut:
+async def update_status(
+    part_id: Id, data: StatusUpdate, shop: Shop, db: DB, cache: Store
+) -> PartOut:
     part = await db.scalar(
         select(SellerOrder)
         .where(SellerOrder.id == part_id, SellerOrder.seller_id == shop.id)
@@ -48,4 +52,5 @@ async def update_status(part_id: Id, data: StatusUpdate, shop: Shop, db: DB) -> 
     part.status = data.status
     result = PartOut.model_validate(part)
     await db.commit()
+    await notify_order(cache, result.order_id)
     return result
