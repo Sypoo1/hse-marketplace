@@ -10,6 +10,7 @@ from app.api.dependencies.cache import Store
 from app.db.session import DB
 from app.models.orders import Order
 from app.schemas.common import Id
+from app.schemas.errors import CheckoutConflict
 from app.schemas.orders import Checkout, OrderOut
 from app.services.checkout import place_order
 from app.services.events import events
@@ -17,7 +18,16 @@ from app.services.events import events
 router = APIRouter(prefix="/orders", tags=["Покупки"])
 
 
-@router.post("", status_code=201)
+@router.post(
+    "",
+    status_code=201,
+    responses={
+        409: {
+            "model": CheckoutConflict,
+            "description": "Изменилась корзина или повторно использован ключ с другими данными",
+        }
+    },
+)
 async def checkout(
     data: Checkout, idempotency_key: Annotated[UUID, Header()], account: Current, db: DB
 ) -> OrderOut:

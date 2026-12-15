@@ -518,7 +518,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update Status */
+        /**
+         * Update Status
+         * @description Изменить статус своей поставки и оповестить покупателя после commit.
+         */
         patch: operations["update_status_api_v1_seller_orders__part_id__patch"];
         trace?: never;
     };
@@ -624,6 +627,13 @@ export interface components {
             /** Quantity */
             quantity: number;
         };
+        /** ApiProblem */
+        ApiProblem: {
+            /** Detail */
+            detail: string;
+            /** Fields */
+            fields?: string[] | null;
+        };
         /** Banner */
         Banner: {
             product: components["schemas"]["ProductOut"];
@@ -646,6 +656,12 @@ export interface components {
              * Format: binary
              */
             file: string;
+        };
+        /** CartChanged */
+        CartChanged: {
+            cart: components["schemas"]["CartSummary"];
+            /** Message */
+            message: string;
         };
         /** CartLine */
         CartLine: {
@@ -722,6 +738,11 @@ export interface components {
             /** Recipient */
             recipient: string;
         };
+        /** CheckoutConflict */
+        CheckoutConflict: {
+            /** Detail */
+            detail: string | components["schemas"]["CartChanged"];
+        };
         /** Credentials */
         Credentials: {
             /** Login */
@@ -731,11 +752,6 @@ export interface components {
              * Format: password
              */
             password: string;
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
         };
         /** ManagedProduct */
         ManagedProduct: {
@@ -1032,19 +1048,6 @@ export interface components {
              */
             token_type: string;
         };
-        /** ValidationError */
-        ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-        };
         /** Viewed */
         Viewed: {
             product: components["schemas"]["ProductOut"];
@@ -1079,6 +1082,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1103,6 +1115,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             201: {
                 headers: {
@@ -1110,15 +1131,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PickupOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1143,6 +1155,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1150,15 +1171,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_ManagedProduct_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1178,6 +1190,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1185,15 +1206,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ManagedProduct"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1207,6 +1219,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1231,6 +1252,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1238,15 +1268,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BannerSettings"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1260,6 +1281,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1284,6 +1314,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             201: {
                 headers: {
@@ -1291,15 +1330,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SellerOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1317,21 +1347,21 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
             };
         };
     };
@@ -1348,6 +1378,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1355,15 +1394,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Tokens"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1377,6 +1407,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             204: {
                 headers: {
@@ -1399,6 +1438,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1406,15 +1454,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Tokens"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1432,6 +1471,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             201: {
                 headers: {
@@ -1439,15 +1487,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Profile"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1461,6 +1500,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1486,6 +1534,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1493,15 +1550,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CartPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1519,6 +1567,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             201: {
                 headers: {
@@ -1526,15 +1583,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CartSummary"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1550,21 +1598,21 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
             };
         };
     };
@@ -1583,6 +1631,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1590,15 +1647,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CartSummary"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1612,6 +1660,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1654,6 +1711,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1680,6 +1746,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             201: {
                 headers: {
@@ -1689,13 +1764,13 @@ export interface operations {
                     "application/json": components["schemas"]["OrderOut"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Изменилась корзина или повторно использован ключ с другими данными */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["CheckoutConflict"];
                 };
             };
         };
@@ -1711,6 +1786,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1718,15 +1802,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1742,6 +1817,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1749,15 +1833,6 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1771,6 +1846,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1802,6 +1886,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1809,15 +1902,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_ProductOut_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1833,6 +1917,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1840,15 +1933,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1864,6 +1948,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1871,15 +1964,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reviews"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1899,6 +1983,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             201: {
                 headers: {
@@ -1906,15 +1999,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1934,6 +2018,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1941,15 +2034,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1963,6 +2047,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1985,6 +2078,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -1992,15 +2094,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2014,6 +2107,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -2040,6 +2142,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -2047,15 +2158,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PartOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2080,6 +2182,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -2087,15 +2198,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_ManagedProduct_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2113,6 +2215,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             201: {
                 headers: {
@@ -2120,15 +2231,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ManagedProduct"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2144,6 +2246,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -2151,15 +2262,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ManagedProduct"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2175,21 +2277,21 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
             };
         };
     };
@@ -2208,6 +2310,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -2215,15 +2326,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ManagedProduct"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2243,6 +2345,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -2250,15 +2361,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ManagedProduct"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2272,6 +2374,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {
@@ -2292,6 +2403,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Ошибка запроса или доступа */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Successful Response */
             200: {
                 headers: {

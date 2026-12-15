@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.cart import CartItem, PickupPoint
 from app.models.orders import Order, OrderItem, SellerOrder
+from app.schemas.errors import CartChanged
 from app.schemas.orders import Checkout, OrderOut
 from app.services.cart import Entry, entries, lock_cart, summary
 
@@ -52,10 +53,10 @@ async def place_order(db: AsyncSession, user_id: int, data: Checkout, key: UUID)
     if not current.checkout_ready or current.cart_version != data.cart_version:
         raise HTTPException(
             409,
-            detail={
-                "message": "Корзина изменилась. Проверьте товары и подтвердите сумму заново.",
-                "cart": current.model_dump(),
-            },
+            detail=CartChanged(
+                message="Корзина изменилась. Проверьте товары и подтвердите сумму заново.",
+                cart=current,
+            ).model_dump(),
         )
     order = Order(
         user_id=user_id, request_key=key, parts=split_order(rows), **data.model_dump()

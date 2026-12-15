@@ -13,8 +13,12 @@ from app.api.v1 import (
 )
 from app.api.v1.admin import moderation, purchases, sellers
 from app.api.v1.seller import products, sales
+from app.schemas.errors import ApiProblem
 
-router = APIRouter(prefix="/api/v1")
+router = APIRouter(
+    prefix="/api/v1",
+    responses={"4XX": {"model": ApiProblem, "description": "Ошибка запроса или доступа"}},
+)
 router.include_router(auth.router)
 router.include_router(recommendations.router)
 router.include_router(views.router)
