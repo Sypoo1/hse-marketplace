@@ -7,18 +7,37 @@ import { Button } from '../../components/ui/button'
 import { Modal } from '../../components/ui/dialog'
 import { Field, value } from '../../components/ui/field'
 
-const SignIn = createContext<() => void>(() => {})
+interface Intent {
+  description: string
+  resume: () => Promise<unknown>
+}
+const SignIn = createContext<(intent?: Intent) => void>(() => {})
 export const useSignIn = () => useContext(SignIn)
 
 export function Access({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false)
+  const [dialog, setDialog] = useState<{ intent?: Intent } | null>(null)
+  const action = useMutation({ mutationFn: (intent: Intent) => intent.resume() })
   const active = useSession()
   return (
-    <SignIn.Provider value={() => setOpen(true)}>
+    <SignIn.Provider value={(intent) => setDialog({ intent })}>
       <div key={String(active)} className="flex min-h-dvh flex-col">
         {children}
       </div>
-      {open && !active && <SignInDialog close={() => setOpen(false)} />}
+      {dialog && !active && (
+        <SignInDialog
+          description={dialog.intent?.description}
+          close={() => setDialog(null)}
+          onLogin={() => {
+            setDialog(null)
+            if (dialog.intent) action.mutate(dialog.intent)
+          }}
+        />
+      )}
+      {action.isError && active && (
+        <Modal title="Не удалось продолжить" close={action.reset}>
+          <Failure error={action.error} />
+        </Modal>
+      )}
     </SignIn.Provider>
   )
 }
@@ -32,7 +51,15 @@ const examples = [
   ['admin', 'Администратор'],
 ]
 
-function SignInDialog({ close }: { close: () => void }) {
+function SignInDialog({
+  close,
+  description,
+  onLogin,
+}: {
+  close: () => void
+  description?: string
+  onLogin: () => void
+}) {
   const [register, setRegister] = useState(false)
   const login = useMutation({
     mutationFn: async (data: FormData | Credentials) => {
@@ -56,12 +83,13 @@ function SignInDialog({ close }: { close: () => void }) {
     },
     onSuccess(tokens) {
       changeUser(tokens)
-      close()
+      onLogin()
     },
   })
   const { isPending, error } = login
   return (
     <Modal
+      description={description}
       title={register ? 'Регистрация' : 'Вход на Полку'}
       close={() => {
         if (!isPending) close()
@@ -170,7 +198,7 @@ export function Gate({
   if (!active)
     return (
       <Empty title="Войдите в аккаунт" hint="После входа здесь появятся ваши данные.">
-        <Button onClick={signIn}>Войти или зарегистрироваться</Button>
+        <Button onClick={() => signIn()}>Войти или зарегистрироваться</Button>
       </Empty>
     )
   if (account.isError) return <Failure error={account.error} retry={account.refetch} />

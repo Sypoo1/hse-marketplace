@@ -62,7 +62,14 @@ export function CartButton({ product, large = false }: { product: Product; large
           size={large ? 'lg' : 'md'}
           className="w-full"
           disabled={pending || !product.available}
-          onClick={() => (active ? change.mutate(1) : signIn())}
+          onClick={() =>
+            active
+              ? change.mutate(1)
+              : signIn({
+                  description: 'После входа добавим «' + product.name + '» в корзину.',
+                  resume: () => change.mutateAsync(1),
+                })
+          }
         >
           <ShoppingCart />
           {product.available ? 'В корзину' : 'Нет в наличии'}

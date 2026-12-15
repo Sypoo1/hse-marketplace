@@ -84,7 +84,7 @@ function AccountLinks() {
   return (
     <div className="ml-auto flex items-center justify-end gap-3 sm:gap-6 lg:gap-8">
       {!active ? (
-        <button type="button" onClick={open} className={item}>
+        <button type="button" onClick={() => open()} className={item}>
           <UserRound className="size-5.5 sm:size-6" />
           Войти
         </button>
