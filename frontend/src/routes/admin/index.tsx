@@ -2,6 +2,7 @@ import { Gate } from '../../features/account/access'
 import { MarketplaceOrders } from '../../features/orders/sales'
 import { Workspace } from '../../layouts/workspace'
 import { DirectoryList } from './directories'
+import { Moderation } from './moderation'
 
 export default function Admin() {
   return (
@@ -12,6 +13,7 @@ export default function Admin() {
           sections={{
             Магазины: <DirectoryList key="sellers" kind="sellers" />,
             'Пункты выдачи': <DirectoryList key="pickup" kind="pickup" />,
+            Товары: <Moderation />,
             Заказы: <MarketplaceOrders />,
           }}
         />
