@@ -3,8 +3,10 @@ from app.models.accounts import RefreshToken, Seller, User
 from app.models.cart import Cart, CartItem, PickupPoint
 from app.models.catalog import Category, Product, Review
 from app.models.orders import Order, OrderItem, SellerOrder
+from app.models.promotions import Promotion
 
 __all__ = [
+    "Promotion",
     "Order",
     "SellerOrder",
     "OrderItem",

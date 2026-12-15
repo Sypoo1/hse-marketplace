@@ -1,11 +1,12 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, cart, catalog, orders, pickup, reviews
+from app.api.v1 import auth, cart, catalog, orders, pickup, promotions, reviews
 from app.api.v1.admin import moderation, purchases, sellers
 from app.api.v1.seller import products, sales
 
 router = APIRouter(prefix="/api/v1")
 router.include_router(auth.router)
+router.include_router(promotions.router)
 router.include_router(reviews.router)
 router.include_router(purchases.router)
 router.include_router(sales.router)
