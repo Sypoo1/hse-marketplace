@@ -36,16 +36,14 @@ export function changeUser(next: Tokens | null) {
   listeners.forEach((fn) => fn())
 }
 
-interface FailureBody {
-  detail?: string | { message?: string }
-  fields?: string[]
-}
+type FailureBody = Schema['ApiProblem'] | Schema['CheckoutConflict']
 
 export class ApiError extends Error {
   constructor(
     public status: number,
     public fields: string[],
     message: string,
+    public cart?: Schema['CartSummary'],
   ) {
     super(message)
   }
@@ -59,7 +57,9 @@ async function ensureSuccess(response: Response) {
     response.status === 413
       ? 'Файл слишком большой'
       : detail || 'Не удалось выполнить запрос. Попробуйте ещё раз'
-  throw new ApiError(response.status, body.fields ?? [], message)
+  const fields = ('fields' in body && body.fields) || []
+  const cart = typeof body.detail === 'object' ? body.detail?.cart : undefined
+  throw new ApiError(response.status, fields, message, cart)
 }
 
 let refreshing: Promise<void> | undefined

@@ -85,9 +85,11 @@ function Payment({ user, initial }: { user: User; initial: Preview }) {
     async onError(error) {
       if (error instanceof ApiError && error.status === 409) {
         key.current = null
-        await update('cart', 'cartPage')
-        const latest = queries.getQueryData<Preview>(['cart'])
-        if (latest) setCart(latest)
+        if (error.cart) {
+          setCart(error.cart)
+          queries.setQueryData(['cart'], error.cart)
+        }
+        await update('cartPage', ...(error.cart ? [] : ['cart']))
       }
     },
   })
