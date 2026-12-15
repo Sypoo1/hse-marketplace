@@ -18,6 +18,7 @@ def features(share: float, rating: float, viewers: int) -> list[float]:
 
 def load_model(path: Path) -> CatBoostClassifier | None:
     if not path.is_file():
+        log.warning("Нет файла CatBoost, используем популярные товары")
         return None
     from catboost import CatBoostClassifier, CatBoostError
 
@@ -27,6 +28,12 @@ def load_model(path: Path) -> CatBoostClassifier | None:
     except (CatBoostError, OSError):
         log.warning("Модель недоступна, используем популярные товары")
         return None
+    if len(model.feature_names_) != 3 or list(model.classes_) != [0, 1]:
+        log.warning("Неверные признаки или классы CatBoost, используем популярные товары")
+        return None
+    logging.getLogger("uvicorn.error.market").info(
+        "CatBoost loaded trees=%d", model.tree_count_
+    )
     return model
 
 

@@ -45,3 +45,12 @@ async def test_actual_model_and_fallback(client, app, seller, buyer, admin, monk
     assert failed.json() == fallback
     assert [p["id"] for p in fallback] == [viewed[1], candidates[0]]
     assert (await client.get("recommendations?limit=0")).status_code == 422
+
+
+async def test_limit_checked_before_ranking(client, app, monkeypatch):
+    cached = AsyncMock()
+    monkeypatch.setattr(app.state.redis, "get", cached)
+    for limit in [0, 51, "bad"]:
+        response = await client.get("recommendations", params={"limit": limit})
+        assert response.status_code == 422
+    cached.assert_not_called()

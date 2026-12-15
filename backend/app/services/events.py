@@ -36,4 +36,5 @@ async def events(cache: Cache, order_id: int) -> AsyncIterator[str]:
                     yield ": keep-alive\n\n"
                     heartbeat = monotonic() + 12
     except RedisError:
+        log.warning("Подписка на заказ недоступна, клиент перечитает статус")
         yield "event: sync\ndata: {}\n\n"
