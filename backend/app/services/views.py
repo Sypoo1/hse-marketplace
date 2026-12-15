@@ -3,7 +3,7 @@ from sqlalchemy import func
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies.cache import Cache
+from app.db.cache import Cache
 from app.models.views import ProductView
 
 VIEW_WINDOW = 60

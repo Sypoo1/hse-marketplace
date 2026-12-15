@@ -1,19 +1,9 @@
-from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends, Request
-from redis.asyncio import Redis
 
 from app.api.dependencies.auth import Config
-
-
-@dataclass(frozen=True)
-class Cache:
-    client: Redis
-    prefix: str
-
-    def key(self, name: str) -> str:
-        return f"{self.prefix}:{name}"
+from app.db.cache import Cache
 
 
 async def get_cache(request: Request, config: Config) -> Cache:

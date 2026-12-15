@@ -3,7 +3,7 @@ from redis.exceptions import RedisError
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies.cache import Cache
+from app.db.cache import Cache
 from app.models.views import ProductView
 
 COUNTS = TypeAdapter(dict[int, int])

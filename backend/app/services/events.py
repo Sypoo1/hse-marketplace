@@ -6,7 +6,7 @@ from time import monotonic
 
 from redis.exceptions import RedisError
 
-from app.api.dependencies.cache import Cache
+from app.db.cache import Cache
 
 log = logging.getLogger(__name__)
 
