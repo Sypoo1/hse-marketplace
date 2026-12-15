@@ -1,22 +1,22 @@
-from fastapi import APIRouter
-from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Annotated
+
+from fastapi import APIRouter, Query
 
 from app.api.dependencies.auth import Shop
 from app.db.session import DB
 from app.models.catalog import Product
-from app.schemas.catalog import ManagedProduct, ProductCreate, ProductPatch
-from app.schemas.common import Id
-from app.services.catalog import check_category, seller_product
+from app.schemas.catalog import ManagedProduct, ProductCreate, ProductFilters, ProductPatch
+from app.schemas.common import Id, Page
+from app.services.catalog import check_category, product_page, save_product, seller_product
 
 router = APIRouter(prefix="/seller/products", tags=["Товары магазина"])
 
 
-async def save_product(db: AsyncSession, product: Product) -> ManagedProduct:
-    await db.flush()
-    await db.refresh(product)
-    result = ManagedProduct.model_validate(product)
-    await db.commit()
-    return result
+@router.get("")
+async def list_products(
+    filters: Annotated[ProductFilters, Query()], shop: Shop, db: DB
+) -> Page[ManagedProduct]:
+    return await product_page(db, filters, Product.seller_id == shop.id, ManagedProduct)
 
 
 @router.post("", status_code=201)

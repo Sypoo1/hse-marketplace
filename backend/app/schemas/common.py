@@ -24,6 +24,15 @@ Id = Annotated[int, Field(gt=0, le=2_147_483_647)]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 
 
+class Pagination(Input):
+    page: int = Field(default=1, ge=1, le=1_000_000)
+    size: int = Field(default=24, ge=1, le=100)
+
+    @property
+    def offset(self) -> int:
+        return (self.page - 1) * self.size
+
+
 class Page[T](Output):
     items: list[T]
     total: int
