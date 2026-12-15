@@ -35,6 +35,17 @@ class PartOut(Output):
     total: int
 
 
+class SaleOut(Output):
+    recipient: str
+    pickup_point: PickupOut
+    paid_at: datetime
+    part: PartOut
+
+
+class StatusUpdate(Input):
+    status: DeliveryStatus
+
+
 class OrderOut(Output):
     id: int
     recipient: str
