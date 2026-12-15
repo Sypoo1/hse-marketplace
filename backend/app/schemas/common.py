@@ -1,6 +1,13 @@
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 
 class Input(BaseModel):
@@ -14,6 +21,16 @@ class Input(BaseModel):
         if isinstance(value, str) and "\x00" in value:
             raise ValueError("Недопустимый символ")
         return value
+
+
+class Patch(Input):
+    @model_validator(mode="after")
+    def nonempty_patch(self) -> Self:
+        if not self.model_fields_set or any(
+            getattr(self, key) is None for key in self.model_fields_set
+        ):
+            raise ValueError("Укажите изменяемые поля без null")
+        return self
 
 
 class Output(BaseModel):

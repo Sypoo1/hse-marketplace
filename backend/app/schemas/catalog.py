@@ -3,7 +3,7 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, PositiveInt, StringConstraints, model_validator
 
 from app.schemas.auth import SellerOut
-from app.schemas.common import Id, Input, Output, Pagination
+from app.schemas.common import Id, Input, Output, Pagination, Patch
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Description = Annotated[
@@ -54,21 +54,13 @@ class ProductCreate(Input):
     is_published: bool = False
 
 
-class ProductPatch(Input):
+class ProductPatch(Patch):
     name: Name | None = None
     description: Description | None = None
     category_id: Id | None = None
     price: Price | None = None
     stock: Stock | None = None
     is_published: bool | None = None
-
-    @model_validator(mode="after")
-    def nonempty_patch(self) -> Self:
-        if not self.model_fields_set or any(
-            getattr(self, key) is None for key in self.model_fields_set
-        ):
-            raise ValueError("Укажите изменяемые поля без null")
-        return self
 
 
 class ProductOut(Output):
