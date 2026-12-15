@@ -1,7 +1,10 @@
 from io import BytesIO
+from unittest.mock import AsyncMock, Mock
 
+from fastapi import HTTPException
 from PIL import Image
 
+from app.services import images
 from tests.accounts import new_seller
 from tests.products import create_product
 
@@ -33,3 +36,20 @@ async def test_image_upload(client, admin, seller):
     replacement = await client.put(url, headers=seller, files=upload("white"))
     assert replacement.json()["image_url"] != image
     assert (await client.get("http://test" + image)).status_code == 404
+
+
+async def test_image_rollback(client, seller, settings, monkeypatch):
+    item = await create_product(client, seller)
+    url = f"seller/products/{item['id']}/image"
+    first = await client.put(url, headers=seller, files=upload("red"))
+    original = first.json()["image_url"]
+    before = list(settings.media_dir.iterdir())
+    failed = AsyncMock(side_effect=HTTPException(409, "Конфликт сохранения"))
+    monkeypatch.setattr(images, "save_product", failed)
+    assert (await client.put(url, headers=seller, files=upload("blue"))).status_code == 409
+    assert list(settings.media_dir.iterdir()) == before
+    monkeypatch.setattr(images, "store_image", Mock(side_effect=OSError()))
+    assert (await client.put(url, headers=seller, files=upload("blue"))).status_code == 503
+    detail = await client.get(f"products/{item['id']}")
+    assert detail.json()["image_url"] == original
+    assert (await client.get("http://test" + original)).status_code == 200

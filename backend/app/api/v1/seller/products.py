@@ -1,8 +1,6 @@
-import logging
-from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Query, UploadFile
+from fastapi import APIRouter, Depends, Query, UploadFile
 from starlette.concurrency import run_in_threadpool
 
 from app.api.dependencies.auth import Config, Shop
@@ -11,7 +9,7 @@ from app.models.catalog import Product
 from app.schemas.catalog import ManagedProduct, ProductCreate, ProductFilters, ProductPatch
 from app.schemas.common import Id, Page
 from app.services.catalog import check_category, product_page, save_product, seller_product
-from app.services.images import MAX_BYTES, store_image, transcode
+from app.services.images import MAX_BYTES, replace_image, transcode
 
 router = APIRouter(prefix="/seller/products", tags=["Товары магазина"])
 
@@ -36,11 +34,15 @@ async def get_product(product_id: Id, shop: Shop, db: DB) -> ManagedProduct:
     return ManagedProduct.model_validate(await seller_product(db, product_id, shop.id))
 
 
+async def lock_product(product_id: Id, shop: Shop, db: DB) -> Product:
+    return await seller_product(db, product_id, shop.id, lock=True)
+
+
+LockedProduct = Annotated[Product, Depends(lock_product)]
+
+
 @router.patch("/{product_id}")
-async def edit_product(
-    product_id: Id, data: ProductPatch, shop: Shop, db: DB
-) -> ManagedProduct:
-    product = await seller_product(db, product_id, shop.id, lock=True)
+async def edit_product(product: LockedProduct, data: ProductPatch, db: DB) -> ManagedProduct:
     if data.category_id is not None:
         await check_category(db, data.category_id)
     for field, value in data.model_dump(exclude_unset=True).items():
@@ -48,33 +50,21 @@ async def edit_product(
     return await save_product(db, product)
 
 
+async def read_photo(file: UploadFile, _shop: Shop) -> bytes:
+    # Проверяем права до декодирования, а строку товара блокируем уже после него.
+    return await run_in_threadpool(transcode, await file.read(MAX_BYTES + 1))
+
+
 @router.put("/{product_id}/image")
 async def upload_photo(
-    product_id: Id, file: UploadFile, shop: Shop, db: DB, config: Config
+    photo: Annotated[bytes, Depends(read_photo)], product: LockedProduct, db: DB, config: Config
 ) -> ManagedProduct:
     """Загрузить снимок JPEG, PNG или WebP размером до 5 МБ."""
-    body = await run_in_threadpool(transcode, await file.read(MAX_BYTES + 1))
-    product = await seller_product(db, product_id, shop.id, lock=True)
-    old = product.image_path
-    path = await run_in_threadpool(store_image, config.media_dir, body)
-    product.image_path = path
-    try:
-        result = await save_product(db, product)
-    except Exception:
-        await run_in_threadpool((config.media_dir / Path(path).name).unlink, missing_ok=True)
-        raise
-    # Общие демонстрационные снимки не принадлежат конкретной загрузке.
-    if old and old.startswith("uploads/"):
-        try:
-            await run_in_threadpool((config.media_dir / Path(old).name).unlink, missing_ok=True)
-        except OSError:
-            logging.getLogger(__name__).warning("Не удалось удалить прежнее фото")
-    return result
+    return await replace_image(db, product, config.media_dir, photo)
 
 
 @router.delete("/{product_id}", status_code=204)
-async def remove_product(product_id: Id, shop: Shop, db: DB) -> None:
-    product = await seller_product(db, product_id, shop.id, lock=True)
+async def remove_product(product: LockedProduct, db: DB) -> None:
     # Позиции оформленных заказов сохраняют внешние ключи.
     product.is_deleted = True
     product.is_published = False
