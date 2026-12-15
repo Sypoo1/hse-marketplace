@@ -57,10 +57,12 @@ function Banner({ banner }: { banner: Schema['Banner'] }) {
 export function Home() {
   const banner = useQuery({
     queryKey: ['banner'],
+    staleTime: 0,
     queryFn: () => read(api.GET('/api/v1/promotions')),
   })
   const recommendations = useQuery({
     queryKey: ['recommendations'],
+    staleTime: 0,
     queryFn: () => read(api.GET('/api/v1/recommendations')),
   })
   return (
@@ -85,7 +87,7 @@ export function Home() {
         ) : recommendations.data.length ? (
           <ProductGrid products={recommendations.data} />
         ) : (
-          <Empty title="Вы посмотрели все доступные товары">
+          <Empty title="Пока нет новых рекомендаций">
             <Button asChild>
               <Link to="/catalog">Перейти в каталог</Link>
             </Button>

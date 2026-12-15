@@ -23,11 +23,21 @@
 }
 .hero-photo {
   width: 100%;
-  height: 146%;
+  height: 127%;
   object-fit: contain;
   transform: rotate(-15deg);
   filter: drop-shadow(10px 24px 20px #2c418b33);
   transition: transform 0.35s ease;
+}
+.hero-photo[src^='/media/uploads/'] {
+  width: 78%;
+  height: 74%;
+  object-fit: contain;
+  transform: rotate(-5deg);
+  border-radius: 20px;
+}
+.hero:hover .hero-photo[src^='/media/uploads/'] {
+  transform: rotate(-2deg);
 }
 .hero:hover .hero-photo {
   transform: rotate(-11deg) scale(1.035);
