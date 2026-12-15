@@ -14,7 +14,7 @@ from tests.products import create_product
 
 
 @pytest.fixture
-async def live(app):
+async def live(app, http_hooks):
     # Lifespan уже запущен общей фикстурой. Порт выбирает ОС.
     server = uvicorn.Server(
         uvicorn.Config(
@@ -37,7 +37,7 @@ async def live(app):
                         raise RuntimeError("Uvicorn не запустился")
                     await asyncio.sleep(0.01)
             async with AsyncClient(
-                base_url=f"http://127.0.0.1:{port}/api/v1/", timeout=5
+                base_url=f"http://127.0.0.1:{port}/api/v1/", event_hooks=http_hooks, timeout=5
             ) as api:
                 yield api
         finally:

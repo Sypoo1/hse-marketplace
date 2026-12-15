@@ -1,0 +1,70 @@
+# Проверка методов API
+
+Успешные ответы получены для всех 42 операций OpenAPI.
+В таблице приведены коды всех ответов и ссылки на модули с успешными вызовами.
+Учитываются запросы тестов и их фикстур через HTTPX, включая живой сервер Uvicorn.
+Повторная проверка из `backend/` — `uv run --locked pytest --api-report`.
+
+| Метод и путь | Коды HTTP | Тесты с ответом 2xx |
+| --- | --- | --- |
+| `GET /api/v1/admin/orders` | 200, 403 | [sales] |
+| `POST /api/v1/admin/pickup-points` | 201, 403, 409, 422 | [e2e], [checkout], [events], [pickup], [reviews], [sales] |
+| `GET /api/v1/admin/products` | 200, 403 | [catalog] |
+| `PATCH /api/v1/admin/products/{product_id}` | 200, 403, 404 | [cart], [catalog] |
+| `GET /api/v1/admin/promotions/banner` | 200 | [banner] |
+| `PUT /api/v1/admin/promotions/banner` | 200, 403, 404, 409 | [banner] |
+| `GET /api/v1/admin/sellers` | 200, 403 | [sellers] |
+| `POST /api/v1/admin/sellers` | 201, 401, 403, 404, 409 | [e2e], [banner], [cart], [catalog], [checkout], [events], [images], [recommendations], [reviews], [sales], [seller_products], [sellers], [tasks], [views] |
+| `POST /api/v1/auth/change-password` | 204, 400 | [auth] |
+| `POST /api/v1/auth/login` | 200, 401 | [e2e], [auth], [banner], [cart], [catalog], [checkout], [events], [images], [pickup], [recommendations], [reviews], [sales], [seed], [seller_products], [sellers], [tasks], [views] |
+| `POST /api/v1/auth/logout` | 204 | [auth] |
+| `POST /api/v1/auth/refresh` | 200, 401 | [auth] |
+| `POST /api/v1/auth/register` | 201, 409, 422 | [e2e], [auth], [banner], [cart], [catalog], [checkout], [events], [images], [pickup], [recommendations], [reviews], [sales], [seller_products], [sellers], [tasks], [views] |
+| `GET /api/v1/cart` | 200 | [e2e], [cart], [checkout], [events], [reviews], [sales] |
+| `GET /api/v1/cart/items` | 200, 401 | [cart] |
+| `POST /api/v1/cart/items` | 201, 409 | [e2e], [cart], [checkout], [events], [reviews], [sales] |
+| `DELETE /api/v1/cart/items/{product_id}` | 204 | [cart] |
+| `PATCH /api/v1/cart/items/{product_id}` | 200, 404, 409, 422 | [cart] |
+| `GET /api/v1/categories` | 200 | [catalog] |
+| `GET /api/v1/health` | 200 | [health] |
+| `GET /api/v1/orders` | 200 | [e2e], [checkout], [sales] |
+| `POST /api/v1/orders` | 201, 409, 422 | [e2e], [checkout], [events], [reviews], [sales] |
+| `GET /api/v1/orders/{order_id}` | 200, 404 | [e2e], [checkout], [events] |
+| `GET /api/v1/orders/{order_id}/events` | 200, 401, 404 | [e2e] |
+| `GET /api/v1/pickup-points` | 200 | [pickup], [seed] |
+| `GET /api/v1/products` | 200, 422 | [catalog], [reviews], [seed] |
+| `GET /api/v1/products/{product_id}` | 200, 404 | [catalog], [checkout], [images], [recommendations], [reviews], [seed], [tasks], [views] |
+| `GET /api/v1/products/{product_id}/reviews` | 200 | [reviews] |
+| `POST /api/v1/products/{product_id}/reviews` | 201, 403, 409, 422 | [e2e], [reviews] |
+| `PATCH /api/v1/products/{product_id}/reviews/me` | 200, 403 | [reviews] |
+| `GET /api/v1/promotions` | 200 | [banner], [seed] |
+| `GET /api/v1/recommendations` | 200, 422 | [recommendations], [tasks] |
+| `GET /api/v1/seller/orders` | 200, 403 | [e2e], [sales] |
+| `PATCH /api/v1/seller/orders/{part_id}` | 200, 404, 409, 422 | [e2e], [events], [reviews], [sales] |
+| `GET /api/v1/seller/products` | 200 | [catalog] |
+| `POST /api/v1/seller/products` | 201, 422 | [e2e], [banner], [cart], [catalog], [checkout], [events], [images], [recommendations], [reviews], [sales], [seller_products], [tasks], [views] |
+| `DELETE /api/v1/seller/products/{product_id}` | 204, 404 | [banner], [catalog], [checkout], [seller_products], [tasks], [views] |
+| `GET /api/v1/seller/products/{product_id}` | 200, 403, 404 | [catalog], [seller_products] |
+| `PATCH /api/v1/seller/products/{product_id}` | 200, 404, 422 | [banner], [cart], [catalog], [checkout], [seed], [seller_products] |
+| `PUT /api/v1/seller/products/{product_id}/image` | 200, 404, 413, 422 | [images] |
+| `GET /api/v1/users/me` | 200, 401 | [auth], [seed], [sellers], [views] |
+| `GET /api/v1/users/me/views` | 200, 401 | [views] |
+
+[e2e]: ../backend/examples/test_e2e.py
+[auth]: ../backend/tests/integration/test_auth.py
+[banner]: ../backend/tests/integration/test_banner.py
+[cart]: ../backend/tests/integration/test_cart.py
+[catalog]: ../backend/tests/integration/test_catalog.py
+[checkout]: ../backend/tests/integration/test_checkout.py
+[events]: ../backend/tests/integration/test_events.py
+[health]: ../backend/tests/integration/test_health.py
+[images]: ../backend/tests/integration/test_images.py
+[pickup]: ../backend/tests/integration/test_pickup.py
+[recommendations]: ../backend/tests/integration/test_recommendations.py
+[reviews]: ../backend/tests/integration/test_reviews.py
+[sales]: ../backend/tests/integration/test_sales.py
+[seed]: ../backend/tests/integration/test_seed.py
+[seller_products]: ../backend/tests/integration/test_seller_products.py
+[sellers]: ../backend/tests/integration/test_sellers.py
+[tasks]: ../backend/tests/integration/test_tasks.py
+[views]: ../backend/tests/integration/test_views.py

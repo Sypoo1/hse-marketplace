@@ -14,7 +14,7 @@ from app.core.config import ROOT, Settings
 from app.create_app import create_app
 from app.db.session import make_engine
 
-pytest_plugins = ("tests.accounts", "tests.checkout")
+pytest_plugins = ("tests.accounts", "tests.checkout", "tests.api_report")
 
 TEST_SERVER = "market:localtest@127.0.0.1:55439"
 
@@ -68,8 +68,8 @@ async def app(settings: Settings) -> AsyncIterator[FastAPI]:
 
 
 @pytest.fixture
-async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
+async def client(app: FastAPI, http_hooks) -> AsyncIterator[AsyncClient]:
     async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test/api/v1/"
+        transport=ASGITransport(app=app), event_hooks=http_hooks, base_url="http://test/api/v1/"
     ) as api:
         yield api
