@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { api, ApiError, changeUser, read, type Schema, type User } from '../../api/client'
+import { api, ApiError, changeUser, read, type User } from '../../api/client'
 import { useAccount, useSession } from '../../api/queries'
 import { Failure, Empty, Loading } from '../../components/common/feedback'
 import { Button } from '../../components/ui/button'
@@ -42,15 +42,6 @@ export function Access({ children }: { children: ReactNode }) {
   )
 }
 
-type Credentials = Schema['Credentials']
-const examples = [
-  ['buyer', 'Покупатель'],
-  ['buyer2', 'Покупатель 2'],
-  ['tech', 'TechStore'],
-  ['urban', 'UrbanShop'],
-  ['admin', 'Администратор'],
-]
-
 function SignInDialog({
   close,
   description,
@@ -62,15 +53,9 @@ function SignInDialog({
 }) {
   const [register, setRegister] = useState(false)
   const login = useMutation({
-    mutationFn: async (data: FormData | Credentials) => {
-      const body =
-        data instanceof FormData
-          ? {
-              login: value(data, 'login'),
-              password: String(data.get('password')),
-            }
-          : data
-      if (register && data instanceof FormData) {
+    mutationFn: async (data: FormData) => {
+      const body = { login: value(data, 'login'), password: String(data.get('password')) }
+      if (register) {
         await api.POST('/api/v1/auth/register', {
           body: {
             ...body,
@@ -163,24 +148,6 @@ function SignInDialog({
           {register ? 'Уже есть аккаунт? Войти' : 'Зарегистрироваться'}
         </button>
       </form>
-      {!register && import.meta.env.VITE_MARKET_DEMO !== 'false' && (
-        <div className="mt-6 border-t border-line pt-5">
-          <p className="subtle mb-3">Быстрый вход в демоверсию</p>
-          <div className="flex flex-wrap gap-2">
-            {examples.map(([name, title]) => (
-              <Button
-                variant="muted"
-                size="sm"
-                key={name}
-                disabled={isPending}
-                onClick={() => login.mutate({ login: name, password: 'market-demo' })}
-              >
-                {title}
-              </Button>
-            ))}
-          </div>
-        </div>
-      )}
     </Modal>
   )
 }

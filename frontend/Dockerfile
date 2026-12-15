@@ -7,7 +7,6 @@ RUN npm ci --no-fund --no-audit --ignore-scripts --maxsockets=5
 COPY index.html tsconfig.json vite.config.ts ./
 COPY public/ public/
 COPY src/ src/
-ARG VITE_MARKET_DEMO=true
 RUN npm run build
 
 FROM nginx:alpine
