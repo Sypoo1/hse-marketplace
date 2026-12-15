@@ -1,13 +1,17 @@
+import logging
+from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, UploadFile
+from starlette.concurrency import run_in_threadpool
 
-from app.api.dependencies.auth import Shop
+from app.api.dependencies.auth import Config, Shop
 from app.db.session import DB
 from app.models.catalog import Product
 from app.schemas.catalog import ManagedProduct, ProductCreate, ProductFilters, ProductPatch
 from app.schemas.common import Id, Page
 from app.services.catalog import check_category, product_page, save_product, seller_product
+from app.services.images import MAX_BYTES, store_image, transcode
 
 router = APIRouter(prefix="/seller/products", tags=["Товары магазина"])
 
@@ -42,6 +46,30 @@ async def edit_product(
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(product, field, value)
     return await save_product(db, product)
+
+
+@router.put("/{product_id}/image")
+async def upload_photo(
+    product_id: Id, file: UploadFile, shop: Shop, db: DB, config: Config
+) -> ManagedProduct:
+    """Загрузить снимок JPEG, PNG или WebP размером до 5 МБ."""
+    body = await run_in_threadpool(transcode, await file.read(MAX_BYTES + 1))
+    product = await seller_product(db, product_id, shop.id, lock=True)
+    old = product.image_path
+    path = await run_in_threadpool(store_image, config.media_dir, body)
+    product.image_path = path
+    try:
+        result = await save_product(db, product)
+    except Exception:
+        await run_in_threadpool((config.media_dir / Path(path).name).unlink, missing_ok=True)
+        raise
+    # Общие демонстрационные снимки не принадлежат конкретной загрузке.
+    if old and old.startswith("uploads/"):
+        try:
+            await run_in_threadpool((config.media_dir / Path(old).name).unlink, missing_ok=True)
+        except OSError:
+            logging.getLogger(__name__).warning("Не удалось удалить прежнее фото")
+    return result
 
 
 @router.delete("/{product_id}", status_code=204)

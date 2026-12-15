@@ -2,10 +2,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
+from fastapi.staticfiles import StaticFiles
 from redis.asyncio import Redis
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import async_sessionmaker
+from starlette.concurrency import run_in_threadpool
 
 from app.api.v1.router import router
 from app.core.config import Settings
@@ -18,6 +20,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        await run_in_threadpool(config.media_dir.mkdir, parents=True, exist_ok=True)
         engine = make_engine(config.database_url)
         app.state.sessions = async_sessionmaker(engine, expire_on_commit=False)
         app.state.redis = Redis.from_url(
@@ -31,6 +34,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="HSE Marketplace", version="1.0", lifespan=lifespan)
     app.include_router(router)
+    app.mount(
+        "/media/uploads",
+        StaticFiles(directory=config.media_dir, check_dir=False),
+        name="uploads",
+    )
     app.state.settings = config
     app.add_exception_handler(RequestValidationError, invalid_input)
     app.add_exception_handler(IntegrityError, conflict)
