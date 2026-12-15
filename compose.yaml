@@ -1,0 +1,58 @@
+name: hse-marketplace
+
+x-backend: &backend
+  image: hse-marketplace-backend:local
+  pull_policy: never
+  environment:
+    MARKET_DATABASE_URL: postgresql+asyncpg://market:market@postgres:5432/market
+    MARKET_REDIS_URL: redis://redis:6379/0
+    MARKET_DEMO: "${MARKET_DEMO:-true}"
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: market
+      POSTGRES_USER: market
+      POSTGRES_PASSWORD: market
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "market", "-d", "market"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  init:
+    <<: *backend
+    depends_on:
+      postgres: {condition: service_healthy}
+    command: ["alembic", "upgrade", "head"]
+
+  api:
+    <<: *backend
+    build: ./backend
+    depends_on:
+      init: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - uploads:/srv/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+volumes:
+  database:
+  uploads:
