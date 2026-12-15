@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react'
-import { api, read, queries, type Product } from '../../api/client'
-import { useCart, useSession, update } from '../../api/queries'
+import { api, read, type Product } from '../../api/client'
+import { useCart, useSession, update, syncCart } from '../../api/queries'
 import { Failure } from '../../components/common/feedback'
 import { Button, cn } from '../../components/ui/button'
 import { useSignIn } from '../account/access'
@@ -20,10 +20,7 @@ function useQuantity(id: number, current: number) {
   return useMutation({
     mutationFn: (next: number) => saveQuantity(id, next, current === 0),
     scope: { id: 'cart' },
-    async onSuccess(cart) {
-      if (cart) queries.setQueryData(['cart'], cart)
-      await update('cartPage', ...(cart ? [] : ['cart']))
-    },
+    onSuccess: syncCart,
     onError: () => update('cart', 'cartPage', 'products', 'product'),
   })
 }

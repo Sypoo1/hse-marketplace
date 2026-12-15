@@ -3,7 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import { ArrowLeft, Store } from 'lucide-react'
 import { api, ApiError, queries, read, type Schema, type User } from '../../api/client'
-import { useCart, update, refreshProducts, usePickup } from '../../api/queries'
+import { useCart, update, refreshProducts, usePickup, syncCart } from '../../api/queries'
 import { Failure, Loading } from '../../components/common/feedback'
 import { Button } from '../../components/ui/button'
 import { Field, value } from '../../components/ui/field'
@@ -85,11 +85,8 @@ function Payment({ user, initial }: { user: User; initial: Preview }) {
     async onError(error) {
       if (error instanceof ApiError && error.status === 409) {
         key.current = null
-        if (error.cart) {
-          setCart(error.cart)
-          queries.setQueryData(['cart'], error.cart)
-        }
-        await update('cartPage', ...(error.cart ? [] : ['cart']))
+        if (error.cart) setCart(error.cart)
+        await syncCart(error.cart)
       }
     },
   })

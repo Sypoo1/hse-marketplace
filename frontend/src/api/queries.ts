@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { api, queries, read, subscribe, signedIn } from './client'
+import { api, queries, read, subscribe, signedIn, type Schema } from './client'
 
 export function useSession() {
   return useSyncExternalStore(subscribe, signedIn)
@@ -31,7 +31,7 @@ export function useCart() {
   const enabled = useSession()
   return useQuery({
     queryKey: ['cart'],
-    queryFn: () => read(api.GET('/api/v1/cart')),
+    queryFn: ({ signal }) => read(api.GET('/api/v1/cart', { signal })),
     enabled,
     refetchOnWindowFocus: 'always',
   })
@@ -39,6 +39,14 @@ export function useCart() {
 
 export async function update(...keys: string[]) {
   await Promise.all(keys.map((key) => queries.invalidateQueries({ queryKey: [key] })))
+}
+
+export async function syncCart(cart?: Schema['CartSummary']) {
+  if (!cart) return update('cart', 'cartPage')
+  // Первое чтение при входе может завершиться позже добавления товара из гостевого режима.
+  await queries.cancelQueries({ queryKey: ['cart'] })
+  queries.setQueryData(['cart'], cart)
+  await update('cartPage')
 }
 
 export function refreshProducts() {
