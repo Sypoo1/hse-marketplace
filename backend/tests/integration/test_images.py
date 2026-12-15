@@ -38,6 +38,20 @@ async def test_image_upload(client, admin, seller):
     assert (await client.get("http://test" + image)).status_code == 404
 
 
+async def test_image_pixel_limit(client, seller, settings, monkeypatch):
+    item = await create_product(client, seller)
+    url = f"seller/products/{item['id']}/image"
+    # Маленький снимок проверяет границу без выделения памяти под 16 мегапикселей.
+    monkeypatch.setattr(images, "MAX_PIXELS", 80 * 60 - 1)
+    rejected = await client.put(url, headers=seller, files=upload("red"))
+    assert rejected.status_code == 422
+    assert not list(settings.media_dir.iterdir())
+    monkeypatch.setattr(images, "MAX_PIXELS", 80 * 60)
+    accepted = await client.put(url, headers=seller, files=upload("red"))
+    assert accepted.status_code == 200
+    assert accepted.json()["image_url"].startswith("/media/uploads/")
+
+
 async def test_image_rollback(client, seller, settings, monkeypatch):
     item = await create_product(client, seller)
     url = f"seller/products/{item['id']}/image"
