@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException
+from pydantic import StrictBool
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
@@ -7,16 +8,16 @@ from app.db.session import DB
 from app.models.catalog import Product
 from app.models.promotions import Promotion
 from app.schemas.catalog import ProductOut
-from app.schemas.common import Id, Input, Label, Output
+from app.schemas.common import BodyId, Input, Label, Output
 from app.services.catalog import visible
 
 router = APIRouter(tags=["Баннер"])
 
 
 class BannerSettings(Input):
-    product_id: Id
+    product_id: BodyId
     title: Label
-    is_active: bool
+    is_active: StrictBool
 
 
 class Banner(Output):

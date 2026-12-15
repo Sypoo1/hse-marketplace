@@ -3,7 +3,7 @@ from typing import Annotated
 from pydantic import Field
 
 from app.schemas.catalog import ProductOut
-from app.schemas.common import Id, Input, Output, Pagination
+from app.schemas.common import BodyId, Id, Input, Output, Pagination
 
 
 class CartFilters(Pagination):
@@ -16,7 +16,7 @@ class Quantity(Input):
 
 
 class AddItem(Quantity):
-    product_id: Id
+    product_id: BodyId
 
 
 class CartLine(Output):

@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from pydantic import Field, StringConstraints
 
 from app.schemas.auth import SellerOut
-from app.schemas.common import Id, Input, Output
+from app.schemas.common import BodyId, Input, Output
 from app.schemas.pickup import PickupOut
 
 
@@ -12,7 +12,7 @@ class Checkout(Input):
     recipient: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)
     ]
-    pickup_point_id: Id
+    pickup_point_id: BodyId
     cart_version: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 

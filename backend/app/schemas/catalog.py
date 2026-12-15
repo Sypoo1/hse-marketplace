@@ -1,9 +1,9 @@
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, PositiveInt, StringConstraints, model_validator
+from pydantic import Field, PositiveInt, StrictBool, StringConstraints, model_validator
 
 from app.schemas.auth import SellerOut
-from app.schemas.common import Id, Input, Output, Pagination, Patch
+from app.schemas.common import BodyId, Id, Input, Output, Pagination, Patch
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Description = Annotated[
@@ -37,7 +37,7 @@ class ProductFilters(Pagination):
 
 
 class Visibility(Input):
-    is_hidden: bool
+    is_hidden: StrictBool
 
 
 class CategoryOut(Output):
@@ -48,19 +48,19 @@ class CategoryOut(Output):
 class ProductCreate(Input):
     name: Name
     description: Description
-    category_id: Id
+    category_id: BodyId
     price: Price
     stock: Stock
-    is_published: bool = False
+    is_published: StrictBool = False
 
 
 class ProductPatch(Patch):
     name: Name | None = None
     description: Description | None = None
-    category_id: Id | None = None
+    category_id: BodyId | None = None
     price: Price | None = None
     stock: Stock | None = None
-    is_published: bool | None = None
+    is_published: StrictBool | None = None
 
 
 class ProductOut(Output):
