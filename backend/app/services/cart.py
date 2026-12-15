@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.cart import Cart, CartItem
 from app.models.catalog import Product
-from app.schemas.cart import CartFilters, CartLine, CartPage, CartSummary
+from app.schemas.cart import AddItem, CartFilters, CartLine, CartPage, CartSummary
 from app.schemas.catalog import ProductOut
 from app.services.catalog import published_product
 
@@ -97,9 +97,8 @@ def page(rows: list[Entry], filters: CartFilters) -> CartPage:
     )
 
 
-async def set_quantity(
-    db: AsyncSession, user_id: int, product_id: int, quantity: int, *, add: bool
-) -> None:
+async def set_quantity(db: AsyncSession, user_id: int, item: AddItem, *, add: bool) -> None:
+    product_id, quantity = item.product_id, item.quantity
     cart_id = await lock_cart(db, user_id)
     row = await db.get(CartItem, (cart_id, product_id))
     if row is None and not add:

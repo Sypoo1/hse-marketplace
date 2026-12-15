@@ -28,13 +28,14 @@ async def list_items(
 @router.post("/items", status_code=201)
 async def add_item(data: AddItem, account: Current, db: DB) -> CartSummary:
     """Повторное добавление увеличивает количество."""
-    await cart.set_quantity(db, account.user.id, data.product_id, data.quantity, add=True)
+    await cart.set_quantity(db, account.user.id, data, add=True)
     return await checkout_preview(account, db)
 
 
 @router.patch("/items/{product_id}")
 async def edit_item(product_id: Id, data: Quantity, account: Current, db: DB) -> CartSummary:
-    await cart.set_quantity(db, account.user.id, product_id, data.quantity, add=False)
+    item = AddItem(product_id=product_id, quantity=data.quantity)
+    await cart.set_quantity(db, account.user.id, item, add=False)
     return await checkout_preview(account, db)
 
 
