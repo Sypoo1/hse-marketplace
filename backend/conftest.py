@@ -4,28 +4,17 @@ from uuid import uuid4
 
 import asyncpg
 import pytest
-from alembic.config import Config
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import Connection
 
-from alembic import command
-from app.core.config import ROOT, Settings
+from app.core.config import Settings
 from app.create_app import create_app
 from app.db.session import make_engine
+from tests.database import migrate
 
 pytest_plugins = ("tests.accounts", "tests.checkout", "tests.api_report")
 
 TEST_SERVER = "market:localtest@127.0.0.1:55439"
-
-
-def migrate(connection: Connection, revision: str = "head") -> None:
-    config = Config(str(ROOT / "alembic.ini"))
-    config.attributes["connection"] = connection
-    if revision == "base":
-        command.downgrade(config, revision)
-    else:
-        command.upgrade(config, revision)
 
 
 @pytest.fixture
