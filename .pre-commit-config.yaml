@@ -1,0 +1,39 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: Ruff
+        language: system
+        entry: uv run --directory backend --locked ruff check .
+        files: ^backend/
+        pass_filenames: false
+      - id: ruff-format
+        name: Ruff format
+        language: system
+        entry: uv run --directory backend --locked ruff format --check .
+        files: ^backend/
+        pass_filenames: false
+      - id: ty
+        name: Python types
+        language: system
+        entry: uv run --directory backend --locked ty check
+        files: ^backend/
+        pass_filenames: false
+      - id: openapi
+        name: OpenAPI and TypeScript
+        language: system
+        entry: npm --prefix frontend run generate -- --check
+        files: ^(backend/app/|frontend/src/api/|frontend/package)
+        pass_filenames: false
+      - id: typecheck
+        name: TypeScript
+        language: system
+        entry: npm --prefix frontend run typecheck
+        files: ^frontend/
+        pass_filenames: false
+      - id: prettier
+        name: Prettier
+        language: system
+        entry: npm --prefix frontend run check
+        files: ^frontend/
+        pass_filenames: false
