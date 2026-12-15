@@ -1,11 +1,19 @@
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 
 class Input(BaseModel):
     # Любое лишнее поле, включая is_admin или seller_id, означает ошибку клиента.
     model_config = ConfigDict(extra="forbid")
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def reject_nul(cls, value: object) -> object:
+        # PostgreSQL не принимает строки с нулевым байтом.
+        if isinstance(value, str) and "\x00" in value:
+            raise ValueError("Недопустимый символ")
+        return value
 
 
 class Output(BaseModel):
