@@ -42,3 +42,17 @@ async def admin(client, app):
 @pytest.fixture
 async def buyer(client):
     return await new_user(client, "buyer")
+
+
+async def new_seller(client, admin, login):
+    headers = await new_user(client, login)
+    created = await client.post(
+        "admin/sellers", json={"login": login, "name": "Shop " + login}, headers=admin
+    )
+    assert created.status_code == 201, created.text
+    return headers
+
+
+@pytest.fixture
+async def seller(client, admin):
+    return await new_seller(client, admin, "one")
