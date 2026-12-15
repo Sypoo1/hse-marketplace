@@ -21,3 +21,4 @@ class Settings(BaseSettings):
     model_path: Path = ROOT / "recommendations.cbm"
     media_dir: Path = ROOT / "uploads"
     demo: bool = False
+    admin_password: SecretStr | None = None

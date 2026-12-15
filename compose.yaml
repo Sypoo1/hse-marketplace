@@ -3,7 +3,7 @@ name: hse-marketplace
 x-backend: &backend
   image: hse-marketplace-backend:local
   pull_policy: never
-  environment:
+  environment: &environment
     MARKET_DATABASE_URL: postgresql+asyncpg://market:market@postgres:5432/market
     MARKET_REDIS_URL: redis://redis:6379/0
     MARKET_DEMO: "${MARKET_DEMO:-true}"
@@ -35,7 +35,10 @@ services:
     <<: *backend
     depends_on:
       postgres: {condition: service_healthy}
-    command: ["alembic", "upgrade", "head"]
+    environment:
+      <<: *environment
+      MARKET_ADMIN_PASSWORD: "${MARKET_ADMIN_PASSWORD:-}"
+    command: ["sh", "-ec", "alembic upgrade head && python -m app.scripts.seed"]
 
   api:
     <<: *backend

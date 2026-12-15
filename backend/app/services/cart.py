@@ -65,13 +65,17 @@ async def entries(db: AsyncSession, user_id: int, *, lock_stock: bool = False) -
     return [Entry(product, quantity) for product, quantity in await db.execute(query)]
 
 
-def summary(rows: list[Entry]) -> CartSummary:
+def cart_version(rows: list[Entry]) -> str:
     # Цена берётся с сервера. Подпись состава не зависит от пагинации и фильтров.
     contents = "|".join(f"{r.product.id}:{r.quantity}:{r.product.price}" for r in rows)
+    return sha256(contents.encode()).hexdigest()
+
+
+def summary(rows: list[Entry]) -> CartSummary:
     lines = [row.line() for row in rows]
     return CartSummary(
         items=lines,
-        cart_version=sha256(contents.encode()).hexdigest(),
+        cart_version=cart_version(rows),
         total_quantity=sum(line.quantity for line in lines),
         cart_total=sum(line.subtotal for line in lines),
         checkout_ready=bool(lines) and all(line.issue is None for line in lines),
