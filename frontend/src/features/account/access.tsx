@@ -52,6 +52,7 @@ function SignInDialog({
   onLogin: () => void
 }) {
   const [register, setRegister] = useState(false)
+  const [created, setCreated] = useState(false)
   const login = useMutation({
     gcTime: 0,
     mutationFn: async (data: FormData) => {
@@ -64,6 +65,8 @@ function SignInDialog({
             last_name: value(data, 'last_name'),
           },
         })
+        setCreated(true)
+        setRegister(false)
       }
       await signIn(body)
     },
@@ -121,9 +124,16 @@ function SignInDialog({
           name="password"
           minLength={8}
           maxLength={128}
+          pattern={register ? '.*\\S.*' : undefined}
+          title={register ? 'Пароль не может состоять только из пробелов' : undefined}
           placeholder="От 8 символов"
           error={error}
         />
+        {created && error != null && (
+          <p role="status" className="text-sm">
+            Аккаунт создан. Повторите вход.
+          </p>
+        )}
         {register && error instanceof ApiError && error.status === 409 ? (
           <p role="alert" className="text-sm text-rose-700">
             Этот логин уже занят. Выберите другой.
@@ -140,6 +150,7 @@ function SignInDialog({
           disabled={isPending}
           onClick={() => {
             login.reset()
+            setCreated(false)
             setRegister(!register)
           }}
         >

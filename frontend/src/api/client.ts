@@ -63,13 +63,14 @@ export class ApiError extends Error {
 
 async function ensureSuccess(response: Response) {
   if (response.ok) return response
-  const body: FailureBody = await response.json().catch(() => ({}))
+  const parsed = await response.json().catch(() => null)
+  const body: Partial<FailureBody> = parsed && typeof parsed === 'object' ? parsed : {}
   const detail = typeof body.detail === 'string' ? body.detail : body.detail?.message
   const message =
     response.status === 413
       ? 'Файл слишком большой'
       : detail || 'Не удалось выполнить запрос. Попробуйте ещё раз'
-  const fields = ('fields' in body && body.fields) || []
+  const fields = 'fields' in body && Array.isArray(body.fields) ? body.fields : []
   const cart = typeof body.detail === 'object' ? body.detail?.cart : undefined
   throw new ApiError(response.status, fields, message, cart)
 }

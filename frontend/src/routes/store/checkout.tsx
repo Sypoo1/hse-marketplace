@@ -62,6 +62,7 @@ function Payment({ user, initial }: { user: User; initial: Preview }) {
   const pickup = usePointId()
   const points = usePickup()
   const validPoint = points.data?.some((p) => p.id === pickup)
+  const recipient = user.first_name + ' ' + user.last_name
   const payment = useMutation({
     mutationFn: (form: FormData) => {
       key.current ??= crypto.randomUUID()
@@ -113,7 +114,10 @@ function Payment({ user, initial }: { user: User; initial: Preview }) {
               name="recipient"
               label="Имя и фамилия"
               autoComplete="name"
-              defaultValue={user.first_name + ' ' + user.last_name}
+              defaultValue={recipient.length <= 120 ? recipient : ''}
+              hint={
+                recipient.length > 120 ? 'Укажите имя и фамилию в пределах 120 символов' : undefined
+              }
               minLength={2}
               maxLength={120}
               error={payment.error}

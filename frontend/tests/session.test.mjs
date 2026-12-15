@@ -11,7 +11,7 @@ Object.defineProperty(globalThis, 'sessionStorage', {
     removeItem: (key) => storage.delete(key),
   },
 })
-const { authenticatedFetch, changeUser, queries, signIn, signedIn } =
+const { api, authenticatedFetch, changeUser, queries, signIn, signedIn } =
   await import('../src/api/client.ts')
 
 const request = () => new Request(new URL('/api/v1/users/me', location))
@@ -19,6 +19,25 @@ const expired = () => Response.json({ detail: 'Войдите заново' }, {
 const access = () => Response.json({ access_token: 'fresh', token_type: 'bearer' })
 
 test.afterEach(() => changeUser(null))
+
+test('ошибка входа не сохраняет пароль и не запускает обмен cookie', async (t) => {
+  const mock = t.mock.method(globalThis, 'fetch', async () => expired())
+  await assert.rejects(signIn({ login: 'user', password: 'wrong-password' }), { status: 401 })
+  assert.equal(mock.mock.callCount(), 1)
+  assert.equal(signedIn(), false)
+  assert.equal(storage.size, 0)
+})
+
+test('ошибка от прокси сохраняет код ответа даже без JSON-объекта', async (t) => {
+  const mock = t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response('Error', { status: 502 }),
+  )
+  mock.mock.mockImplementationOnce(async () => Response.json(null, { status: 503 }))
+  await assert.rejects(authenticatedFetch(request()), { status: 503 })
+  await assert.rejects(authenticatedFetch(request()), { status: 502 })
+})
 
 test('после входа в хранилище есть только метка вкладки, при выходе кеш очищен', async (t) => {
   assert.equal(storage.has('polka.session'), false)
@@ -85,4 +104,26 @@ test('после смены аккаунта поздний ответ не во
   assert.equal(storage.get('polka.tab'), tab)
   await assert.rejects(authenticatedFetch(new Request('https://example.org')), /Внешний/)
   assert.equal(mock.mock.callCount(), 1)
+})
+
+test('при обновлении сессии заказ повторяется с прежним ключом и телом', async (t) => {
+  const key = crypto.randomUUID()
+  const body = { pickup_point_id: 1, cart_version: 'a'.repeat(64), recipient: 'Покупатель' }
+  const sent = []
+  changeUser({ tab: crypto.randomUUID(), access: 'expired' })
+  t.mock.method(globalThis, 'fetch', async (req) => {
+    if (req === '/api/v1/auth/browser/refresh') return access()
+    assert.equal(new URL(req.url).pathname, '/api/v1/orders')
+    assert.equal(req.method, 'POST')
+    assert.equal(req.headers.get('Idempotency-Key'), key)
+    assert.deepEqual(await req.json(), body)
+    sent.push(req.headers.get('Authorization'))
+    return sent.length === 1 ? expired() : Response.json({ id: 1 }, { status: 201 })
+  })
+  const result = await api.POST('/api/v1/orders', {
+    params: { header: { 'idempotency-key': key } },
+    body,
+  })
+  assert.equal(result.data.id, 1)
+  assert.deepEqual(sent, ['Bearer expired', 'Bearer fresh'])
 })

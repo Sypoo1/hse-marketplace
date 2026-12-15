@@ -69,6 +69,8 @@ export function Security() {
               type="password"
               name="new_password"
               autoComplete="new-password"
+              pattern=".*\S.*"
+              title="Пароль не может состоять только из пробелов"
               minLength={8}
               maxLength={128}
               hint="Минимум 8 символов"
