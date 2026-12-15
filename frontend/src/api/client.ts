@@ -109,11 +109,9 @@ export async function authenticatedFetch(request: Request) {
 
 export const api = createClient<paths>({ baseUrl: location.origin, fetch: authenticatedFetch })
 
-export async function read<T>(
-  request: Promise<{ data: T; error?: never } | { data?: never; error: unknown }>,
-): Promise<T> {
+export async function read<T>(request: Promise<{ data?: T }>) {
   const result = await request
-  if ('error' in result) throw new Error('Не удалось получить данные')
+  if (result.data === undefined) throw new Error('Не удалось получить данные')
   return result.data
 }
 
