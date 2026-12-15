@@ -135,29 +135,31 @@ function Navigation() {
   const categories = useCategories()
   return (
     <nav
-      className="wrap scroller flex items-center gap-5 pt-1 pb-5 text-sm font-semibold sm:gap-7 lg:gap-8"
+      className="wrap grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 pt-1 pb-4 text-sm font-semibold md:flex md:gap-7 lg:gap-8"
       aria-label="Каталог и пункты выдачи"
     >
-      <Workspaces />
-      <Link to="/catalog" className="link shrink-0 md:hidden">
+      <Link to="/catalog" className="link w-fit shrink-0 md:hidden">
         <Grid2x2 className="size-4" />
         Каталог
       </Link>
-      {categories.data?.map((item) => {
-        const Icon = icons[item.name] ?? Grid2x2
-        return (
-          <Link
-            key={item.id}
-            to="/catalog"
-            search={{ category_id: item.id }}
-            className="flex shrink-0 items-center gap-1.5 text-slate-600 hover:text-brand [&.active]:text-brand"
-          >
-            <Icon className="size-4.5" strokeWidth={1.8} />
-            {item.name}
-          </Link>
-        )
-      })}
-      <div className="ml-auto">
+      <div className="scroller order-last col-span-full flex min-w-0 items-center gap-5 py-1 md:order-none md:gap-7 lg:gap-8">
+        <Workspaces />
+        {categories.data?.map((item) => {
+          const Icon = icons[item.name] ?? Grid2x2
+          return (
+            <Link
+              key={item.id}
+              to="/catalog"
+              search={{ category_id: item.id }}
+              className="flex shrink-0 items-center gap-1.5 text-slate-600 hover:text-brand [&.active]:text-brand"
+            >
+              <Icon className="size-4.5" strokeWidth={1.8} />
+              {item.name}
+            </Link>
+          )
+        })}
+      </div>
+      <div className="ml-auto shrink-0">
         <PickupLink />
       </div>
     </nav>

@@ -202,7 +202,7 @@ export function Editor({ product, close }: { product?: ManagedProduct; close: ()
           </p>
         )}
         {hasDraft && error && (
-          <p className="subtle">Черновик сохранён. Исправьте данные и повторите сохранение.</p>
+          <p className="subtle">Черновик сохранён. Повторная попытка обновит эту же карточку.</p>
         )}
         <Failure error={error} />
         <Button type="submit" disabled={isPending}>

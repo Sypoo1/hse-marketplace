@@ -67,7 +67,7 @@ export function PickupLink() {
         title={point?.address}
       >
         <MapPin className="size-4.5" />
-        <span className="max-w-44 truncate">{point?.name || 'Пункт выдачи'}</span>
+        <span className="max-w-32 truncate md:max-w-44">{point?.name || 'Пункт выдачи'}</span>
         <ChevronDown className="size-4" />
       </button>
       {open && (

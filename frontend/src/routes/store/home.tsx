@@ -23,7 +23,7 @@ function Banner({ banner }: { banner: Schema['Banner'] }) {
         <span className="hero-dot hero-dot--small" />
         <Photo priority product={product} className="hero-photo" />
       </div>
-      <div className="relative flex w-[66%] flex-col items-start gap-3 sm:w-[57%]">
+      <div className="relative flex w-[60%] flex-col items-start gap-3 sm:w-[57%]">
         <span className="flex max-w-full items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-xs font-extrabold text-strong sm:text-sm">
           <Sparkle className="size-4 fill-current" />
           <span className="truncate">{title}</span>
