@@ -53,15 +53,15 @@ export function OrderLines({ part, links = false }: { part: Part; links?: boolea
 
 export function OrderInfo({
   order,
-  links = false,
+  mode = 'admin',
 }: {
   order: Schema['OrderOut']
-  links?: boolean
+  mode?: 'admin' | 'list' | 'detail'
 }) {
   return (
     <article className="panel grid gap-5">
       <div className="toolbar">
-        {links ? (
+        {mode === 'list' ? (
           <Link to="/orders/$id" params={{ id: String(order.id) }} className="link text-xl">
             Заказ № {order.id} <ChevronRight className="size-5" />
           </Link>
@@ -87,7 +87,7 @@ export function OrderInfo({
             <h3 className="text-base">{part.seller.name}</h3>
             <Status status={part.status} />
           </div>
-          <OrderLines part={part} links={links} />
+          <OrderLines part={part} links={mode !== 'admin'} />
         </section>
       ))}
       <div className="toolbar border-t border-line pt-4">

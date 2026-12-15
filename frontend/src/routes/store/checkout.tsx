@@ -78,6 +78,7 @@ function Payment({ user, initial }: { user: User; initial: Preview }) {
     },
     async onSuccess(order) {
       queries.setQueryData(['order', order.id], order)
+      void update('cart')
       await navigate({ to: '/orders/$id', params: { id: String(order.id) }, replace: true })
       await Promise.all([update('orders'), refreshProducts()])
     },

@@ -28,7 +28,7 @@ export function Orders() {
       <h1 className="title mb-7">Мои заказы</h1>
       <div className="grid items-start gap-5 lg:grid-cols-2">
         {orders.data.map((order) => (
-          <OrderInfo order={order} key={order.id} links />
+          <OrderInfo order={order} key={order.id} mode="list" />
         ))}
       </div>
     </>
@@ -59,7 +59,7 @@ export function Order({ id }: { id: number }) {
           : 'Откройте карточку товара, чтобы оставить отзыв.'}
       </p>
       <div aria-live="polite">
-        <OrderInfo order={order.data} links />
+        <OrderInfo order={order.data} mode="detail" />
       </div>
     </div>
   )
