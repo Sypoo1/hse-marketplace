@@ -11,6 +11,7 @@ x-backend: &backend
 services:
   postgres:
     image: postgres:17
+    command: ["postgres", "-c", "log_error_verbosity=terse", "-c", "log_parameter_max_length_on_error=0"]
     environment:
       POSTGRES_DB: market
       POSTGRES_USER: market
@@ -43,6 +44,11 @@ services:
   api:
     <<: *backend
     build: ./backend
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     depends_on:
       init: {condition: service_completed_successfully}
       redis: {condition: service_healthy}

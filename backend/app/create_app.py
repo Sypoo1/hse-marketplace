@@ -12,6 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from app.api.v1.router import router
 from app.core.config import ROOT, Settings
 from app.core.errors import conflict, invalid_input
+from app.core.http import ApiMetadata
 from app.db.session import DB, make_engine
 from app.services.ranking import load_model
 
@@ -35,6 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await engine.dispose()
 
     app = FastAPI(title="HSE Marketplace", version="1.0", lifespan=lifespan)
+    app.add_middleware(ApiMetadata, prefix=router.prefix)
     app.include_router(router)
     app.mount("/media/demo", StaticFiles(directory=ROOT / "app" / "demo"), name="demo")
     app.mount(

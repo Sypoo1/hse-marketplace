@@ -56,6 +56,7 @@ async def replace_image(
     try:
         path = await run_in_threadpool(store_image, directory, body)
     except OSError as exc:
+        logging.getLogger(__name__).warning("Ошибка записи фотографии errno=%s", exc.errno)
         raise HTTPException(503, "Фотографию не удалось сохранить. Попробуйте позже") from exc
     product.image_path = path
     try:
