@@ -1,0 +1,65 @@
+name: Marketplace
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  UV_NO_BUILD: "1"
+  UV_CONCURRENT_BUILDS: "1"
+  UV_CONCURRENT_INSTALLS: "2"
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  GOMAXPROCS: "2"
+  RAYON_NUM_THREADS: "2"
+  UV_THREADPOOL_SIZE: "2"
+  COMPOSE_PARALLEL_LIMIT: "1"
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: uv==0.13.15
+          uv sync --directory backend --locked
+          npm ci --prefix frontend --ignore-scripts --no-audit --no-fund --maxsockets=5
+      - name: Check formatting, types and OpenAPI
+        run: uv run --project backend --locked pre-commit run --all-files
+      - name: Start isolated test services
+        run: docker compose -f compose.test.yaml up -d --wait --wait-timeout 90
+      - name: Test HTTP API and database migrations
+        run: |
+          uv run --directory backend --locked pytest --api-report --cov=app --cov-report=term-missing:skip-covered
+          git diff --exit-code -- docs/api-tests.md
+      - name: Build and verify the full stack
+        run: |
+          docker compose up --build -d --wait --wait-timeout 150
+          curl -fsS http://127.0.0.1:8080/ | grep 'Полка'
+          curl -fsS http://127.0.0.1:8080/api/v1/health
+          curl -fsS http://127.0.0.1:8080/api/v1/products | python -c 'import json, sys; assert json.load(sys.stdin)["total"] == 30'
+      - name: Container diagnostics
+        if: failure()
+        run: |
+          docker compose ps --all
+          docker compose logs --tail 60
+      - name: Stop services
+        if: always()
+        run: |
+          docker compose down
+          docker compose -f compose.test.yaml down
