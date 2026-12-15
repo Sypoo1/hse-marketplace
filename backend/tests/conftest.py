@@ -29,7 +29,12 @@ def migrate(connection: Connection, revision: str = "head") -> None:
 
 
 @pytest.fixture
-async def settings(tmp_path: Path) -> AsyncIterator[Settings]:
+def model_path(tmp_path: Path) -> Path:
+    return tmp_path / "absent.cbm"
+
+
+@pytest.fixture
+async def settings(tmp_path: Path, model_path: Path) -> AsyncIterator[Settings]:
     # Каждый тест владеет отдельной БД. Даже параллельные покупки реально фиксируются.
     name = "test_" + uuid4().hex
     admin = await asyncpg.connect(f"postgresql://{TEST_SERVER}/market_test")
@@ -39,7 +44,8 @@ async def settings(tmp_path: Path) -> AsyncIterator[Settings]:
             database_url=f"postgresql+asyncpg://{TEST_SERVER}/{name}",
             redis_url="redis://127.0.0.1:56379/0",
             redis_prefix=name,
-            media_dir=tmp_path,
+            media_dir=tmp_path / "uploads",
+            model_path=model_path,
             demo=False,
         )
         engine = make_engine(config.database_url)

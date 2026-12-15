@@ -13,6 +13,7 @@ from app.api.v1.router import router
 from app.core.config import Settings
 from app.core.errors import conflict, invalid_input
 from app.db.session import DB, make_engine
+from app.services.ranking import load_model
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -21,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         await run_in_threadpool(config.media_dir.mkdir, parents=True, exist_ok=True)
+        app.state.model = await run_in_threadpool(load_model, config.model_path)
         engine = make_engine(config.database_url)
         app.state.sessions = async_sessionmaker(engine, expire_on_commit=False)
         app.state.redis = Redis.from_url(
