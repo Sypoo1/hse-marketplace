@@ -107,6 +107,30 @@ async def test_last_unit(client, seller, buyer, point):
     assert (await client.get(f"products/{p['id']}")).json()["stock"] == 0
 
 
+async def test_concurrent_checkout_with_insufficient_stock(client, seller, point):
+    p = await create_product(client, seller, stock=3)
+    requests = []
+    for _ in range(10):
+        user = await new_user(client)
+        await add(client, user, p["id"])
+        requests.append(await checkout_request(client, user, point))
+    results = await asyncio.gather(*(client.post("orders", **r) for r in requests))
+    assert sorted(result.status_code for result in results) == [201] * 3 + [409] * 7
+    for request, result in zip(requests, results, strict=True):
+        headers = request["headers"]
+        orders = (await client.get("orders", headers=headers)).json()
+        cart = (await client.get("cart", headers=headers)).json()
+        if result.is_success:
+            assert orders == [result.json()]
+            assert cart["total_quantity"] == 0
+            assert (await client.post("orders", **request)).json() == result.json()
+        else:
+            assert orders == []
+            assert cart["total_quantity"] == 1
+            assert not cart["checkout_ready"]
+    assert (await client.get(f"products/{p['id']}")).json()["stock"] == 0
+
+
 async def test_empty_invalid_or_stale(client, seller, buyer, point):
     req = await checkout_request(client, buyer, point)
     assert (await client.post("orders", **req)).status_code == 409

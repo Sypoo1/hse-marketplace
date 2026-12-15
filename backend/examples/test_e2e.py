@@ -9,7 +9,7 @@ from httpx import AsyncClient
 
 from tests.accounts import new_seller, new_user
 from tests.cart import add
-from tests.checkout import purchase
+from tests.checkout import checkout_request, purchase
 from tests.products import create_product
 
 
@@ -91,3 +91,24 @@ async def test_live_checkout(live, admin):
     for p, expected in [(headphones, 201), (bag, 403)]:
         res = await live.post(f"products/{p['id']}/reviews", headers=buyer, json=data)
         assert res.status_code == expected
+
+
+async def test_retry_after_unread_checkout_response(live, buyer, seller, point):
+    p = await create_product(live, seller, stock=7)
+    await add(live, buyer, p["id"], 2)
+    request = await checkout_request(live, buyer, point)
+    # Сервер подтвердил транзакцию, но клиент не получил тело с номером заказа.
+    async with live.stream("POST", "orders", **request) as first:
+        assert first.status_code == 201
+        assert not first.is_stream_consumed
+    refilled = await add(live, buyer, p["id"], 2)
+    repeats = await asyncio.gather(*(live.post("orders", **request) for _ in range(8)))
+    assert all(r.status_code == 201 for r in repeats)
+    history = (await live.get("orders", headers=buyer)).json()
+    assert len(history) == 1
+    assert all(r.json() == history[0] for r in repeats)
+    assert (await live.get(f"products/{p['id']}")).json()["stock"] == 5
+    assert (await live.get("cart", headers=buyer)).json() == refilled
+    second = await purchase(live, buyer, point)
+    assert second["id"] != history[0]["id"]
+    assert (await live.get(f"products/{p['id']}")).json()["stock"] == 3
