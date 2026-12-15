@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { api, ApiError, changeUser, read, type User } from '../../api/client'
+import { api, ApiError, signIn, type User } from '../../api/client'
 import { useAccount, useSession } from '../../api/queries'
 import { Failure, Empty, Loading } from '../../components/common/feedback'
 import { Button } from '../../components/ui/button'
@@ -53,6 +53,7 @@ function SignInDialog({
 }) {
   const [register, setRegister] = useState(false)
   const login = useMutation({
+    gcTime: 0,
     mutationFn: async (data: FormData) => {
       const body = { login: value(data, 'login'), password: String(data.get('password')) }
       if (register) {
@@ -64,12 +65,9 @@ function SignInDialog({
           },
         })
       }
-      return read(api.POST('/api/v1/auth/login', { body }))
+      await signIn(body)
     },
-    onSuccess(tokens) {
-      changeUser(tokens)
-      onLogin()
-    },
+    onSuccess: onLogin,
   })
   const { isPending, error } = login
   return (

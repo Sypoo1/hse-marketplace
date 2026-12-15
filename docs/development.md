@@ -43,6 +43,7 @@ curl -fsS http://127.0.0.1:8080/api/v1/health
 uv sync --directory backend --locked
 npm ci --prefix frontend --ignore-scripts --no-audit --no-fund --maxsockets=5
 uv run --project backend --locked pre-commit run --all-files
+npm --prefix frontend test
 npm --prefix frontend run build
 ```
 

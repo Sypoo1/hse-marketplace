@@ -39,10 +39,13 @@ class Refresh(Input):
     refresh_token: SecretStr = Field(min_length=32, max_length=128)
 
 
-class Tokens(Output):
+class AccessToken(Output):
     access_token: str
-    refresh_token: str
     token_type: str = "bearer"
+
+
+class Tokens(AccessToken):
+    refresh_token: str
 
 
 class SellerCreate(Input):

@@ -14,6 +14,7 @@ export function Security() {
     onSuccess: () => changeUser(null),
   })
   const password = useMutation({
+    gcTime: 0,
     mutationFn: (form: FormData) =>
       api.POST('/api/v1/auth/change-password', {
         body: {

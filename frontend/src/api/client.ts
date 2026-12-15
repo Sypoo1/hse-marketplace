@@ -6,18 +6,27 @@ export type Schema = components['schemas']
 export type Product = Schema['ProductOut']
 export type ManagedProduct = Schema['ManagedProduct']
 export type User = Schema['Profile']
-type Tokens = Schema['Tokens']
 
 export const queries = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: 20_000, refetchOnWindowFocus: true } },
 })
 
-const key = 'polka.session'
-let tokens: Tokens | null = JSON.parse(sessionStorage.getItem(key) ?? 'null')
-let session = 0
+// Вкладка хранит только случайный селектор cookie. Он сам по себе не даёт доступа.
+const tabKey = 'polka.tab'
+sessionStorage.removeItem('polka.session')
+const savedTab = sessionStorage.getItem(tabKey)
+interface Session {
+  tab: string
+  access?: string
+  renewal?: Promise<void>
+}
+let session: Session | null =
+  savedTab && /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(savedTab)
+    ? { tab: savedTab }
+    : null
 const listeners = new Set<() => void>()
 
-export const signedIn = () => !!tokens
+export const signedIn = () => !!session
 
 export function subscribe(callback: () => void) {
   listeners.add(callback)
@@ -26,26 +35,29 @@ export function subscribe(callback: () => void) {
   }
 }
 
-export function changeUser(next: Tokens | null) {
-  ++session
-  refreshing = undefined
+export function changeUser(next: Session | null) {
   queries.clear()
-  tokens = next
-  if (next) sessionStorage.setItem(key, JSON.stringify(next))
-  else sessionStorage.removeItem(key)
+  session = next
+  if (next) sessionStorage.setItem(tabKey, next.tab)
+  else {
+    sessionStorage.removeItem(tabKey)
+    sessionStorage.removeItem('polka.pickup')
+  }
   listeners.forEach((fn) => fn())
 }
 
 type FailureBody = Schema['ApiProblem'] | Schema['CheckoutConflict']
 
 export class ApiError extends Error {
-  constructor(
-    public status: number,
-    public fields: string[],
-    message: string,
-    public cart?: Schema['CartSummary'],
-  ) {
+  readonly status: number
+  readonly fields: string[]
+  readonly cart?: Schema['CartSummary']
+
+  constructor(status: number, fields: string[], message: string, cart?: Schema['CartSummary']) {
     super(message)
+    this.status = status
+    this.fields = fields
+    this.cart = cart
   }
 }
 
@@ -62,52 +74,68 @@ async function ensureSuccess(response: Response) {
   throw new ApiError(response.status, fields, message, cart)
 }
 
-let refreshing: Promise<void> | undefined
-async function renew(previous: Tokens) {
-  const res = await fetch('/api/v1/auth/refresh', {
+function requireCurrent(started: Session) {
+  if (session !== started) throw new DOMException('Сессия изменена', 'AbortError')
+}
+
+async function renew(started: Session) {
+  const res = await fetch('/api/v1/auth/browser/refresh', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refresh_token: previous.refresh_token }),
+    headers: { 'X-Polka-Tab': started.tab },
   })
-  if (tokens !== previous) return
-  if (!res.ok) {
-    if (res.status === 401) changeUser(null)
-    await ensureSuccess(res)
-    return
-  }
-  const next: Tokens = await res.json()
-  if (tokens !== previous) return
-  tokens = next
-  sessionStorage.setItem(key, JSON.stringify(next))
+  requireCurrent(started)
+  if (res.status === 401) changeUser(null)
+  await ensureSuccess(res)
+  const next: Schema['AccessToken'] = await res.json()
+  requireCurrent(started)
+  started.access = next.access_token
+}
+
+// После перезагрузки и при одновременных 401 обмениваем cookie только один раз.
+function refreshOnce(started: Session) {
+  started.renewal ??= renew(started).finally(() => {
+    started.renewal = undefined
+  })
+  return started.renewal
 }
 
 export async function authenticatedFetch(request: Request) {
-  const startedBy = session
-  const previous = tokens
+  const started = session
   const url = new URL(request.url)
-  if (!previous || ['/api/v1/auth/login', '/api/v1/auth/register'].includes(url.pathname)) {
+  if (url.origin !== location.origin) throw new Error('Внешний адрес API')
+  if (!started || ['/api/v1/auth/browser/login', '/api/v1/auth/register'].includes(url.pathname)) {
     return ensureSuccess(await fetch(request))
   }
-  request.headers.set('Authorization', 'Bearer ' + previous.access_token)
+  if (!started.access) await refreshOnce(started)
+  requireCurrent(started)
+  const previous = started.access
+  request.headers.set('Authorization', 'Bearer ' + previous)
+  if (url.pathname.startsWith('/api/v1/auth/')) request.headers.set('X-Polka-Tab', started.tab)
   const response = await fetch(request.clone())
-  if (session !== startedBy) throw new DOMException('Сессия изменена', 'AbortError')
+  requireCurrent(started)
   if (response.status !== 401) return ensureSuccess(response)
 
-  // Несколько запросов со старым JWT обменивают одноразовый токен только один раз.
-  if (tokens === previous) {
-    refreshing ??= renew(previous).finally(() => {
-      if (session === startedBy) refreshing = undefined
-    })
-    await refreshing
-  }
-  if (session !== startedBy || !tokens) return ensureSuccess(response)
-  request.headers.set('Authorization', 'Bearer ' + tokens.access_token)
+  if (started.access === previous) await refreshOnce(started)
+  requireCurrent(started)
+  request.headers.set('Authorization', 'Bearer ' + started.access)
   const retry = await fetch(request)
-  if (session !== startedBy) throw new DOMException('Сессия изменена', 'AbortError')
+  requireCurrent(started)
+  if (retry.status === 401) changeUser(null)
   return ensureSuccess(retry)
 }
 
 export const api = createClient<paths>({ baseUrl: location.origin, fetch: authenticatedFetch })
+
+export async function signIn(body: Schema['Credentials']) {
+  const tab = crypto.randomUUID()
+  const result = await read(
+    api.POST('/api/v1/auth/browser/login', {
+      params: { header: { 'X-Polka-Tab': tab } },
+      body,
+    }),
+  )
+  changeUser({ tab, access: result.access_token })
+}
 
 export async function read<T>(request: Promise<{ data?: T }>) {
   const result = await request

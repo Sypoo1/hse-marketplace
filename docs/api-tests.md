@@ -1,6 +1,6 @@
 # Проверка методов API
 
-Успешные ответы получены для всех 42 операций OpenAPI.
+Успешные ответы получены для всех 44 операций OpenAPI.
 В таблице приведены коды всех ответов и ссылки на модули с успешными вызовами.
 Учитываются запросы тестов и их фикстур через HTTPX, включая живой сервер Uvicorn.
 Повторная проверка из `backend/` — `uv run --locked pytest --api-report`.
@@ -15,11 +15,13 @@
 | `PUT /api/v1/admin/promotions/banner` | 200, 403, 404, 409 | [banner] |
 | `GET /api/v1/admin/sellers` | 200, 403 | [sellers] |
 | `POST /api/v1/admin/sellers` | 201, 401, 403, 404, 409 | [e2e], [banner], [cart], [catalog], [checkout], [events], [images], [recommendations], [reviews], [sales], [seller_products], [sellers], [tasks], [views] |
-| `POST /api/v1/auth/change-password` | 204, 400, 422 | [auth] |
+| `POST /api/v1/auth/browser/login` | 200, 403, 422 | [browser] |
+| `POST /api/v1/auth/browser/refresh` | 200, 401, 403 | [browser] |
+| `POST /api/v1/auth/change-password` | 204, 400, 422 | [auth], [browser] |
 | `POST /api/v1/auth/login` | 200, 401 | [e2e], [auth], [banner], [cart], [catalog], [checkout], [events], [images], [openapi], [pickup], [recommendations], [reviews], [sales], [seed], [seller_products], [sellers], [tasks], [views] |
-| `POST /api/v1/auth/logout` | 204 | [auth] |
+| `POST /api/v1/auth/logout` | 204 | [auth], [browser] |
 | `POST /api/v1/auth/refresh` | 200, 401 | [auth] |
-| `POST /api/v1/auth/register` | 201, 409, 422 | [e2e], [auth], [banner], [cart], [catalog], [checkout], [events], [images], [openapi], [pickup], [recommendations], [reviews], [sales], [seller_products], [sellers], [tasks], [views] |
+| `POST /api/v1/auth/register` | 201, 409, 422 | [e2e], [auth], [banner], [browser], [cart], [catalog], [checkout], [events], [images], [openapi], [pickup], [recommendations], [reviews], [sales], [seller_products], [sellers], [tasks], [views] |
 | `GET /api/v1/cart` | 200, 401 | [e2e], [cart], [checkout], [events], [openapi], [reviews], [sales] |
 | `GET /api/v1/cart/items` | 200, 401, 422 | [cart] |
 | `POST /api/v1/cart/items` | 201, 409, 422 | [e2e], [cart], [checkout], [events], [reviews], [sales] |
@@ -47,12 +49,13 @@
 | `GET /api/v1/seller/products/{product_id}` | 200, 403, 404 | [catalog], [checkout], [seller_products] |
 | `PATCH /api/v1/seller/products/{product_id}` | 200, 404, 422 | [banner], [cart], [catalog], [checkout], [seed], [seller_products] |
 | `PUT /api/v1/seller/products/{product_id}/image` | 200, 404, 409, 413, 422, 503 | [images] |
-| `GET /api/v1/users/me` | 200, 401 | [auth], [seed], [sellers], [views] |
+| `GET /api/v1/users/me` | 200, 401 | [auth], [browser], [seed], [sellers], [views] |
 | `GET /api/v1/users/me/views` | 200, 401 | [views] |
 
 [e2e]: ../backend/examples/test_e2e.py
 [auth]: ../backend/tests/integration/test_auth.py
 [banner]: ../backend/tests/integration/test_banner.py
+[browser]: ../backend/tests/integration/test_browser.py
 [cart]: ../backend/tests/integration/test_cart.py
 [catalog]: ../backend/tests/integration/test_catalog.py
 [checkout]: ../backend/tests/integration/test_checkout.py
