@@ -10,6 +10,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
 RUN pip install --no-cache-dir --only-binary=:all: uv==0.13.15
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-cache && install -d -o 10001 -g 10001 /srv/uploads
+COPY app/core/config.py app/core/config.py
+COPY app/services/ranking.py app/services/ranking.py
+COPY app/scripts/train.py app/scripts/train.py
+RUN python -m app.scripts.train
 COPY alembic.ini ./
 COPY alembic/ alembic/
 COPY app/ app/

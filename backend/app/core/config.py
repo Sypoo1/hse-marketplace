@@ -18,5 +18,6 @@ class Settings(BaseSettings):
     )
     access_minutes: int = Field(default=15, ge=1)
     refresh_days: int = Field(default=7, ge=1)
+    model_path: Path = ROOT / "recommendations.cbm"
     media_dir: Path = ROOT / "uploads"
     demo: bool = False
