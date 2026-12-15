@@ -1,4 +1,6 @@
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 
 from app.api.dependencies.auth import Shop
@@ -36,10 +38,7 @@ async def sales(shop: Shop, db: DB) -> list[SaleOut]:
     ]
 
 
-@router.patch("/{part_id}")
-async def update_status(
-    part_id: Id, data: StatusUpdate, shop: Shop, db: DB, cache: Store
-) -> PartOut:
+async def lock_shop_part(part_id: Id, shop: Shop, db: DB) -> SellerOrder:
     part = await db.scalar(
         select(SellerOrder)
         .where(SellerOrder.id == part_id, SellerOrder.seller_id == shop.id)
@@ -47,6 +46,17 @@ async def update_status(
     )
     if not part:
         raise HTTPException(404, "Заказ магазина не найден")
+    return part
+
+
+@router.patch("/{part_id}")
+async def update_status(
+    part: Annotated[SellerOrder, Depends(lock_shop_part)],
+    data: StatusUpdate,
+    db: DB,
+    cache: Store,
+) -> PartOut:
+    """Изменить статус своей поставки и оповестить покупателя после commit."""
     if NEXT_STATUS.get(part.status) != data.status:
         raise HTTPException(409, "Нельзя пропустить этап или вернуть заказ назад")
     part.status = data.status

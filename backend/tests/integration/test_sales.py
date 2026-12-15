@@ -1,3 +1,5 @@
+import asyncio
+
 from tests.accounts import new_seller
 from tests.cart import add
 from tests.checkout import purchase
@@ -34,3 +36,16 @@ async def test_separate_deliveries(client, admin, seller, buyer, point):
     assert [part["status"] for part in updated["parts"]] == ["received", "new"]
     assert updated["paid_at"] == order["paid_at"]
     assert (await client.get("admin/orders", headers=admin)).json() == [updated]
+
+
+async def test_concurrent_transition(client, buyer, seller, point):
+    item = await create_product(client, seller)
+    await add(client, buyer, item["id"])
+    order = await purchase(client, buyer, point)
+    url = f"seller/orders/{order['parts'][0]['id']}"
+    results = await asyncio.gather(
+        *(client.patch(url, headers=seller, json={"status": "ready"}) for _ in range(2))
+    )
+    assert sorted(result.status_code for result in results) == [200, 409]
+    detail = await client.get(f"orders/{order['id']}", headers=buyer)
+    assert detail.json()["parts"][0]["status"] == "ready"
