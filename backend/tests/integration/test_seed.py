@@ -1,3 +1,4 @@
+import pytest
 from pydantic import SecretStr
 
 from app.scripts.seed import DEMO_PASSWORD, seed
@@ -35,6 +36,14 @@ async def test_demo_can_restart_without_reset(app, client, settings):
     assert (await client.get(url)).json()["stock"] == 2
 
 
+@pytest.mark.parametrize("password", [None, SecretStr(""), SecretStr("short")])
+async def test_private_start_requires_admin(app, settings, password):
+    settings.admin_password = password
+    async with app.state.sessions.begin() as db:
+        with pytest.raises(ValueError, match="MARKET_ADMIN_PASSWORD"):
+            await seed(db, settings)
+
+
 async def test_private_mode(app, client, settings):
     settings.admin_password = SecretStr("local-secret")
     async with app.state.sessions.begin() as db:
@@ -42,3 +51,7 @@ async def test_private_mode(app, client, settings):
     assert (await client.get("products")).json()["total"] == 0
     admin = bearer(await login_pair(client, "admin", "local-secret"))
     assert (await client.get("users/me", headers=admin)).json()["is_admin"]
+    settings.admin_password = None
+    async with app.state.sessions.begin() as db:
+        await seed(db, settings)
+    await login_pair(client, "admin", "local-secret")

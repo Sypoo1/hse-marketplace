@@ -40,15 +40,12 @@ COMMENTS = [
 ]
 
 
-async def user(
-    db: AsyncSession, login: str, name: str, password: str, *, admin: bool = False
-) -> User:
+async def user(db: AsyncSession, login: str, name: str, password: str) -> User:
     account = User(
         login=login,
         first_name=name,
         last_name="Демо",
         password_hash=await run_in_threadpool(hasher.hash, password),
-        is_admin=admin,
     )
     db.add(account)
     await db.flush()
@@ -122,14 +119,16 @@ async def seed(db: AsyncSession, settings: Settings) -> None:
     # Не перезаписываем пароль, цену или остатки при повторном запуске Compose.
     if await db.scalar(select(User.id).limit(1)) is not None:
         return
+    if settings.demo:
+        password = DEMO_PASSWORD
+    else:
+        password = settings.admin_password.get_secret_value() if settings.admin_password else ""
+        if not 8 <= len(password) <= 128:
+            raise ValueError("Укажите MARKET_ADMIN_PASSWORD длиной от 8 до 128 символов")
+    admin = await user(db, "admin", "Владелец", password)
+    admin.is_admin = True
     if not settings.demo:
-        if settings.admin_password:
-            password = settings.admin_password.get_secret_value()
-            if not 8 <= len(password) <= 128:
-                raise ValueError("Пароль администратора должен содержать от 8 до 128 символов")
-            await user(db, "admin", "Администратор", password, admin=True)
         return
-    await user(db, "admin", "Владелец", DEMO_PASSWORD, admin=True)
     await user(db, "buyer", "Алексей", DEMO_PASSWORD)
     await user(db, "buyer2", "Ольга", DEMO_PASSWORD)
     shops = {}
