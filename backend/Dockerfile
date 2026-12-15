@@ -13,7 +13,7 @@ RUN uv sync --locked --no-dev --no-cache && install -d -o 10001 -g 10001 /srv/up
 COPY app/core/config.py app/core/config.py
 COPY app/services/ranking.py app/services/ranking.py
 COPY app/scripts/train.py app/scripts/train.py
-RUN python -m app.scripts.train
+RUN python -m app.scripts.train && install -d -o 10001 -g 10001 /srv/schedule
 COPY alembic.ini ./
 COPY alembic/ alembic/
 COPY app/ app/
