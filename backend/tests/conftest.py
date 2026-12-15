@@ -14,7 +14,7 @@ from app.core.config import ROOT, Settings
 from app.create_app import create_app
 from app.db.session import make_engine
 
-pytest_plugins = ("tests.accounts",)
+pytest_plugins = ("tests.accounts", "tests.checkout")
 
 TEST_SERVER = "market:localtest@127.0.0.1:55439"
 

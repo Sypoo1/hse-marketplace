@@ -1,0 +1,44 @@
+from datetime import datetime
+from typing import Annotated, Literal
+
+from pydantic import Field, StringConstraints
+
+from app.schemas.auth import SellerOut
+from app.schemas.common import Id, Input, Output
+from app.schemas.pickup import PickupOut
+
+
+class Checkout(Input):
+    recipient: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)
+    ]
+    pickup_point_id: Id
+    cart_version: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+class OrderLine(Output):
+    product_id: int
+    name: str
+    price: int
+    quantity: int
+
+
+DeliveryStatus = Literal["new", "ready", "received"]
+
+
+class PartOut(Output):
+    id: int
+    order_id: int
+    seller: SellerOut
+    status: DeliveryStatus
+    items: list[OrderLine]
+    total: int
+
+
+class OrderOut(Output):
+    id: int
+    recipient: str
+    pickup_point: PickupOut
+    paid_at: datetime
+    total: int
+    parts: list[PartOut]
