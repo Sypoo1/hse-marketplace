@@ -30,7 +30,7 @@
 | `GET /api/v1/orders` | 200 | [e2e], [checkout], [sales] |
 | `POST /api/v1/orders` | 201, 409, 422 | [e2e], [checkout], [events], [reviews], [sales] |
 | `GET /api/v1/orders/{order_id}` | 200, 404 | [e2e], [checkout], [events], [sales] |
-| `GET /api/v1/orders/{order_id}/events` | 200, 401, 404 | [e2e] |
+| `GET /api/v1/orders/{order_id}/events` | 200, 401, 404 | [e2e], [events] |
 | `GET /api/v1/pickup-points` | 200 | [pickup], [seed] |
 | `GET /api/v1/products` | 200, 422 | [catalog], [reviews], [seed] |
 | `GET /api/v1/products/{product_id}` | 200, 404 | [catalog], [checkout], [images], [recommendations], [reviews], [seed], [tasks], [views] |
