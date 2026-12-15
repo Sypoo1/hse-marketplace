@@ -4,8 +4,10 @@ from app.models.cart import Cart, CartItem, PickupPoint
 from app.models.catalog import Category, Product, Review
 from app.models.orders import Order, OrderItem, SellerOrder
 from app.models.promotions import Promotion
+from app.models.views import ProductView
 
 __all__ = [
+    "ProductView",
     "Promotion",
     "Order",
     "SellerOrder",
