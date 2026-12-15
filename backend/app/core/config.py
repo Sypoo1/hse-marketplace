@@ -10,8 +10,10 @@ ROOT = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="MARKET_")
 
-    database_url: str = "postgresql+asyncpg://market:market@127.0.0.1:5432/market"
-    redis_url: str = "redis://127.0.0.1:6379/0"
+    database_url: str = Field(
+        default="postgresql+asyncpg://market:market@127.0.0.1:5432/market", repr=False
+    )
+    redis_url: str = Field(default="redis://127.0.0.1:6379/0", repr=False)
     redis_prefix: str = "market"
     jwt_secret: SecretStr = Field(
         default_factory=lambda: SecretStr(token_urlsafe(48)), min_length=32

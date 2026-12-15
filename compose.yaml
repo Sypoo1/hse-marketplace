@@ -4,7 +4,7 @@ x-backend: &backend
   image: hse-marketplace-backend:local
   pull_policy: never
   environment: &environment
-    MARKET_DATABASE_URL: postgresql+asyncpg://market:market@postgres:5432/market
+    MARKET_DATABASE_URL: "postgresql+asyncpg://market:${MARKET_DB_PASSWORD:-market}@postgres:5432/market"
     MARKET_REDIS_URL: redis://redis:6379/0
     MARKET_DEMO: "${MARKET_DEMO:-true}"
 
@@ -14,7 +14,7 @@ services:
     environment:
       POSTGRES_DB: market
       POSTGRES_USER: market
-      POSTGRES_PASSWORD: market
+      POSTGRES_PASSWORD: "${MARKET_DB_PASSWORD:-market}"
     volumes:
       - database:/var/lib/postgresql/data
     healthcheck:

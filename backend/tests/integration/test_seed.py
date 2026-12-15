@@ -34,9 +34,16 @@ async def test_demo_can_restart_without_reset(app, client, settings):
     assert (await client.get("products")).json()["total"] == 30
     assert (await client.get(url)).json()["price"] == 9900
     assert (await client.get(url)).json()["stock"] == 2
+    settings.demo = False
+    async with app.state.sessions.begin() as db:
+        with pytest.raises(ValueError, match="демоданные"):
+            await seed(db, settings)
 
 
-@pytest.mark.parametrize("password", [None, SecretStr(""), SecretStr("short")])
+@pytest.mark.parametrize(
+    "password",
+    [None, SecretStr(""), SecretStr("short"), SecretStr(" " * 8), SecretStr(DEMO_PASSWORD)],
+)
 async def test_private_start_requires_admin(app, settings, password):
     settings.admin_password = password
     async with app.state.sessions.begin() as db:

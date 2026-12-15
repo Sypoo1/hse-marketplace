@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from pydantic import Field, SecretStr, StringConstraints
+from pydantic import AfterValidator, Field, SecretStr, StringConstraints
 
 from app.schemas.common import Input, Label, Output
 
@@ -20,19 +20,29 @@ PersonName = Annotated[
 ]
 
 
+def nonblank(password: SecretStr) -> SecretStr:
+    if not password.get_secret_value().strip():
+        raise ValueError("Пароль не может состоять только из пробелов")
+    return password
+
+
+NewPassword = Annotated[Password, AfterValidator(nonblank)]
+
+
 class Credentials(Input):
     login: Login
     password: Password
 
 
 class Register(Credentials):
+    password: NewPassword
     first_name: PersonName
     last_name: PersonName
 
 
 class ChangePassword(Input):
     current_password: Password
-    new_password: Password
+    new_password: NewPassword
 
 
 class Refresh(Input):

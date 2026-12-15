@@ -24,6 +24,7 @@ async def test_register_and_validate(client, app):
         {"login": " "},
         {"first_name": " "},
         {"password": "tiny"},
+        {"password": " " * 10},
         {"is_admin": True},
     ):
         res = await client.post("auth/register", json=data | extra)
@@ -31,7 +32,8 @@ async def test_register_and_validate(client, app):
         assert PASSWORD not in res.text
     async with app.state.sessions() as db:
         user = (await db.scalars(select(User))).one()
-        assert user.password_hash.startswith("$argon2")
+        assert user.password_hash.startswith("$argon2id$")
+        assert PASSWORD not in user.password_hash
     response = await client.post(
         "auth/login", json={"login": "buyer", "password": "badpassword"}
     )
@@ -89,6 +91,9 @@ async def test_password_change_ends_all_sessions(client, buyer):
         await client.post("auth/change-password", json=pw, headers=buyer)
     ).status_code == 400
     pw["current_password"] = PASSWORD
+    blank = pw | {"new_password": " " * 10}
+    invalid = await client.post("auth/change-password", json=blank, headers=buyer)
+    assert invalid.status_code == 422
     same = pw | {"new_password": PASSWORD}
     unchanged = await client.post("auth/change-password", json=same, headers=buyer)
     assert unchanged.status_code == 422

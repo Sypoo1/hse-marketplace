@@ -7,6 +7,7 @@ from pathlib import Path
 from secrets import token_urlsafe
 from uuid import uuid4
 
+from pydantic import TypeAdapter, ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
@@ -24,6 +25,7 @@ from app.models import (
     Seller,
     User,
 )
+from app.schemas.auth import NewPassword
 from app.services.auth import hasher
 from app.services.cart import Entry, cart_version
 from app.services.checkout import split_order
@@ -115,17 +117,37 @@ async def add_history(
         await db.flush()
 
 
+def initial_password(settings: Settings) -> str:
+    if settings.demo:
+        return DEMO_PASSWORD
+    try:
+        password = TypeAdapter(NewPassword).validate_python(settings.admin_password)
+    except ValidationError:
+        raise ValueError("Укажите MARKET_ADMIN_PASSWORD длиной от 8 до 128 символов") from None
+    if password.get_secret_value().strip() == DEMO_PASSWORD:
+        raise ValueError("Для MARKET_ADMIN_PASSWORD нужен свой пароль")
+    return password.get_secret_value()
+
+
+async def check_demo_accounts(db: AsyncSession) -> None:
+    # Переключение переменной окружения не меняет пароли в сохранённом томе.
+    seeded = await db.scalar(
+        select(Product.id).where(Product.image_path.like("demo/%")).limit(1)
+    )
+    admin = await db.scalar(select(User.password_hash).where(User.login == "admin"))
+    if seeded is not None or (
+        admin and await run_in_threadpool(hasher.verify, DEMO_PASSWORD, admin)
+    ):
+        raise ValueError("В базе есть демоданные. Используйте отдельный проект Compose.")
+
+
 async def seed(db: AsyncSession, settings: Settings) -> None:
     # Не перезаписываем пароль, цену или остатки при повторном запуске Compose.
     if await db.scalar(select(User.id).limit(1)) is not None:
+        if not settings.demo:
+            await check_demo_accounts(db)
         return
-    if settings.demo:
-        password = DEMO_PASSWORD
-    else:
-        password = settings.admin_password.get_secret_value() if settings.admin_password else ""
-        if not 8 <= len(password) <= 128:
-            raise ValueError("Укажите MARKET_ADMIN_PASSWORD длиной от 8 до 128 символов")
-    admin = await user(db, "admin", "Владелец", password)
+    admin = await user(db, "admin", "Владелец", initial_password(settings))
     admin.is_admin = True
     if not settings.demo:
         return
