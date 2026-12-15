@@ -1,11 +1,12 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, catalog, pickup
+from app.api.v1 import auth, cart, catalog, pickup
 from app.api.v1.admin import moderation, sellers
 from app.api.v1.seller import products
 
 router = APIRouter(prefix="/api/v1")
 router.include_router(auth.router)
+router.include_router(cart.router)
 router.include_router(pickup.router)
 router.include_router(catalog.router)
 router.include_router(moderation.router)
