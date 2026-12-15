@@ -38,6 +38,12 @@ async def test_filters_and_access(client, admin, seller):
     for params in ({"q": "%_"}, {"q": "' OR TRUE --"}, {"min_rating": 1}):
         assert (await client.get("products", params=params)).json()["items"] == []
     assert (await client.get("products?in_stock=true")).json()["total"] == 2
+    filtered = await client.get("products", params={"seller_id": b["seller"]["id"]})
+    public = {
+        key: value for key, value in b.items() if key not in {"is_published", "is_hidden"}
+    }
+    assert filtered.json()["items"] == [public]
+    assert (await client.get("seller/products")).status_code == 401
     assert (await client.get("seller/products", headers=other)).json()["items"] == [b]
     assert (await client.get("seller/products?size=1", headers=seller)).json()["total"] == 3
     assert (await client.get("admin/products", headers=admin)).json()["total"] == 4

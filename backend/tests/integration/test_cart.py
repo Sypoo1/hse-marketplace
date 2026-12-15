@@ -10,6 +10,15 @@ async def test_cart_pages_and_totals(client, admin, seller, buyer):
     a = await create_product(client, seller, price=100)
     b = await create_product(client, second, category_id=2, price=200)
     assert (await client.get("cart/items")).status_code == 401
+    assert (await client.get("cart")).status_code == 401
+    for filters in [{"size": 101}, {"page": 0}, {"seller_id": -1}, {"category_id": 0}]:
+        invalid = await client.get("cart/items", params=filters, headers=buyer)
+        assert invalid.status_code == 422
+    for quantity in [False, 0, 100, 1.1]:
+        res = await client.post(
+            "cart/items", headers=buyer, json={"product_id": a["id"], "quantity": quantity}
+        )
+        assert res.status_code == 422
     assert (await client.get("cart", headers=buyer)).json()["items"] == []
     first = await add(client, buyer, a["id"])
     doubled = await add(client, buyer, a["id"])

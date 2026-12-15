@@ -89,6 +89,9 @@ async def test_password_change_ends_all_sessions(client, buyer):
         await client.post("auth/change-password", json=pw, headers=buyer)
     ).status_code == 400
     pw["current_password"] = PASSWORD
+    same = pw | {"new_password": PASSWORD}
+    unchanged = await client.post("auth/change-password", json=same, headers=buyer)
+    assert unchanged.status_code == 422
     assert (
         await client.post("auth/change-password", json=pw, headers=buyer)
     ).status_code == 204

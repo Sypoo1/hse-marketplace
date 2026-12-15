@@ -25,6 +25,7 @@ async def test_reviews_after_receipt(client, admin, seller, buyer, point):
     assert (await client.post(url, headers=buyer, json=data)).status_code == 403
     await receive(client, seller, order["parts"][0])
     assert (await client.get(url, headers=buyer)).json()["eligible"]
+    assert (await client.patch(url + "/me", headers=buyer, json=data)).status_code == 404
     assert (
         await client.post(f"products/{b['id']}/reviews", headers=buyer, json=data)
     ).status_code == 403

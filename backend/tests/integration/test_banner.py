@@ -4,6 +4,7 @@ from tests.products import create_product
 async def test_banner_lifecycle(client, admin, seller):
     path = "admin/promotions/banner"
     assert (await client.get(path, headers=admin)).json() is None
+    assert (await client.get(path, headers=seller)).status_code == 403
     assert (await client.get("promotions")).json() == []
     product = await create_product(client, seller)
     values = {"title": "Товар недели", "product_id": product["id"], "is_active": True}
