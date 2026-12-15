@@ -1,6 +1,7 @@
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
+from catboost import CatBoostError
 from redis.exceptions import RedisError
 
 from app.scripts.train import train
@@ -34,7 +35,13 @@ async def test_actual_model_and_fallback(client, app, seller, buyer, admin, monk
     monkeypatch.setattr(app.state.redis, "get", AsyncMock(side_effect=RedisError()))
     top = (await client.get("recommendations?limit=1")).json()
     assert len(top) == 1 and top[0]["id"] == candidates[1]
+    broken = Mock()
+    broken.predict_proba.side_effect = CatBoostError("Модель недоступна")
+    app.state.model = broken
+    failed = await client.get("recommendations", headers=buyer)
+    assert failed.status_code == 200 and broken.predict_proba.called
     app.state.model = None
     fallback = (await client.get("recommendations", headers=buyer)).json()
+    assert failed.json() == fallback
     assert [p["id"] for p in fallback] == [viewed[1], candidates[0]]
     assert (await client.get("recommendations?limit=0")).status_code == 422
