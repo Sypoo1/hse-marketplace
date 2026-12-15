@@ -54,6 +54,7 @@ docker-compose up --build
 
 ## Проверки и документация
 
+- [Результаты проверки, повторы оплаты и нагрузка](docs/audit.md)
 - [Разработка, запуск тестов и настройка окружения](docs/development.md)
 - [Архитектура и примеры mahenzon](docs/architecture.md) · [ER-диаграмма и 3НФ](docs/schema.md)
 - [Покрытие методов API](docs/api-tests.md) · [Сквозной HTTP-тест](backend/examples/test_e2e.py)
