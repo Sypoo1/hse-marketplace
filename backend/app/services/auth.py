@@ -13,10 +13,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
 from app.core.config import Settings
+from app.db.cache import Cache
 from app.models.accounts import RefreshToken, User
 from app.schemas.auth import ChangePassword, Credentials, Tokens
+from app.services.login_attempts import check_attempt, reset_attempts
 
 hasher = PasswordHash.recommended()
+# Для отсутствующего логина выполняем такую же проверку Argon2.
+_dummy_hash = hasher.hash(token_urlsafe())
 
 
 def unauthorized() -> HTTPException:
@@ -59,16 +63,27 @@ async def issue(db: AsyncSession, settings: Settings, session: RefreshToken) -> 
 
 
 async def authenticate(
-    db: AsyncSession, credentials: Credentials, settings: Settings
+    db: AsyncSession, credentials: Credentials, settings: Settings, cache: Cache
 ) -> Tokens:
+    key = await check_attempt(cache, settings, credentials.login)
     user = await db.scalar(
         select(User).where(User.login == credentials.login).with_for_update()
     )
-    if not user or not await run_in_threadpool(
-        hasher.verify, credentials.password.get_secret_value(), user.password_hash
-    ):
+    valid = await run_in_threadpool(
+        hasher.verify,
+        credentials.password.get_secret_value(),
+        user.password_hash if user else _dummy_hash,
+    )
+    if user is None or not valid:
         raise HTTPException(401, "Неверный логин или пароль")
-    return await issue(db, settings, RefreshToken(user_id=user.id))
+    await db.execute(
+        delete(RefreshToken).where(
+            RefreshToken.user_id == user.id, RefreshToken.expires_at <= datetime.now(UTC)
+        )
+    )
+    tokens = await issue(db, settings, RefreshToken(user_id=user.id))
+    await reset_attempts(cache, key)
+    return tokens
 
 
 async def rotate(db: AsyncSession, secret: str, settings: Settings) -> Tokens:

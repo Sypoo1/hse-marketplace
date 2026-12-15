@@ -15,13 +15,13 @@
 | `PUT /api/v1/admin/promotions/banner` | 200, 403, 404, 409 | [banner] |
 | `GET /api/v1/admin/sellers` | 200, 403 | [sellers] |
 | `POST /api/v1/admin/sellers` | 201, 401, 403, 404, 409 | [e2e], [banner], [cart], [catalog], [checkout], [events], [images], [recommendations], [reviews], [sales], [seller_products], [sellers], [tasks], [views] |
-| `POST /api/v1/auth/browser/login` | 200, 403, 422 | [browser] |
+| `POST /api/v1/auth/browser/login` | 200, 401, 403, 422 | [browser] |
 | `POST /api/v1/auth/browser/refresh` | 200, 401, 403 | [browser] |
 | `POST /api/v1/auth/change-password` | 204, 400, 422 | [auth], [browser] |
-| `POST /api/v1/auth/login` | 200, 401 | [e2e], [auth], [banner], [cart], [catalog], [checkout], [events], [images], [openapi], [pickup], [recommendations], [reviews], [sales], [seed], [seller_products], [sellers], [tasks], [views] |
+| `POST /api/v1/auth/login` | 200, 401, 429, 503 | [e2e], [auth], [banner], [cart], [catalog], [checkout], [events], [images], [login_limits], [openapi], [pickup], [recommendations], [reviews], [sales], [seed], [seller_products], [sellers], [tasks], [views] |
 | `POST /api/v1/auth/logout` | 204 | [auth], [browser] |
 | `POST /api/v1/auth/refresh` | 200, 401 | [auth] |
-| `POST /api/v1/auth/register` | 201, 409, 422 | [e2e], [auth], [banner], [browser], [cart], [catalog], [checkout], [events], [images], [openapi], [pickup], [recommendations], [reviews], [sales], [seller_products], [sellers], [tasks], [views] |
+| `POST /api/v1/auth/register` | 201, 409, 422 | [e2e], [auth], [banner], [browser], [cart], [catalog], [checkout], [events], [images], [login_limits], [openapi], [pickup], [recommendations], [reviews], [sales], [seller_products], [sellers], [tasks], [views] |
 | `GET /api/v1/cart` | 200, 401 | [e2e], [cart], [checkout], [events], [openapi], [reviews], [sales] |
 | `GET /api/v1/cart/items` | 200, 401, 422 | [cart] |
 | `POST /api/v1/cart/items` | 201, 409, 422 | [e2e], [cart], [checkout], [events], [reviews], [sales] |
@@ -62,6 +62,7 @@
 [events]: ../backend/tests/integration/test_events.py
 [health]: ../backend/tests/integration/test_health.py
 [images]: ../backend/tests/integration/test_images.py
+[login_limits]: ../backend/tests/integration/test_login_limits.py
 [openapi]: ../backend/tests/integration/test_openapi.py
 [pickup]: ../backend/tests/integration/test_pickup.py
 [recommendations]: ../backend/tests/integration/test_recommendations.py

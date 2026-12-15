@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Depends
 from sqlalchemy import delete
 from starlette.concurrency import run_in_threadpool
 
 from app.api.dependencies.auth import Config, Current
-from app.api.dependencies.browser import BrowserCookie, Tab, browser_access, forget_cookie
+from app.api.dependencies.browser import Browser, forget_cookie
+from app.api.dependencies.cache import Store
 from app.db.session import DB
 from app.models.accounts import RefreshToken, User
 from app.schemas.auth import (
@@ -49,35 +50,31 @@ async def register(data: Register, db: DB) -> Profile:
 
 
 @router.post("/auth/login")
-async def login(data: Credentials, db: DB, config: Config) -> Tokens:
+async def login(data: Credentials, db: DB, config: Config, cache: Store) -> Tokens:
     """Вход для API-клиентов. Интерфейс магазина использует /auth/browser/login."""
-    return await auth.authenticate(db, data, config)
+    return await auth.authenticate(db, data, config, cache)
 
 
 @router.post("/auth/browser/login")
 async def browser_login(
-    request: Request,
-    response: Response,
-    cookie: BrowserCookie,
+    browser: Browser,
     data: Credentials,
     db: DB,
-    config: Config,
+    cache: Store,
 ) -> AccessToken:
     """Доступ для вкладки. Одноразовый токен обновления доступен только через HttpOnly."""
-    pair = await auth.authenticate(db, data, config)
-    return browser_access(request, response, cookie, pair)
+    pair = await auth.authenticate(db, data, browser.settings, cache)
+    return browser.grant(pair)
 
 
 @router.post("/auth/browser/refresh")
-async def browser_refresh(
-    request: Request, response: Response, cookie: BrowserCookie, db: DB, config: Config
-) -> AccessToken:
+async def browser_refresh(browser: Browser, db: DB) -> AccessToken:
     """Обновить токены только для текущей вкладки."""
-    secret = request.cookies.get(cookie)
+    secret = browser.refresh_token
     if not secret:
         raise auth.unauthorized()
-    pair = await auth.rotate(db, secret, config)
-    return browser_access(request, response, cookie, pair)
+    pair = await auth.rotate(db, secret, browser.settings)
+    return browser.grant(pair)
 
 
 @router.post("/auth/refresh")
@@ -86,20 +83,16 @@ async def refresh(data: Refresh, db: DB, config: Config) -> Tokens:
     return await auth.rotate(db, data.refresh_token.get_secret_value(), config)
 
 
-@router.post("/auth/logout", status_code=204)
-async def logout(account: Current, db: DB, response: Response, tab: Tab = None) -> None:
+@router.post("/auth/logout", status_code=204, dependencies=[Depends(forget_cookie)])
+async def logout(account: Current, db: DB) -> None:
     await db.execute(delete(RefreshToken).where(RefreshToken.id == account.session_id))
     await db.commit()
-    forget_cookie(response, tab)
 
 
-@router.post("/auth/change-password", status_code=204)
-async def change_password(
-    data: ChangePassword, account: Current, db: DB, response: Response, tab: Tab = None
-) -> None:
+@router.post("/auth/change-password", status_code=204, dependencies=[Depends(forget_cookie)])
+async def change_password(data: ChangePassword, account: Current, db: DB) -> None:
     """Сменить пароль и завершить все сеансы пользователя."""
     await auth.change_password(db, account.user.id, data)
-    forget_cookie(response, tab)
 
 
 @router.get("/users/me")
