@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// Сценарий с пунктом выдачи меняет демоданные на отдельном стенде.
+// Сценарии меняют демоданные на отдельном стенде.
 const baseURL = 'http://127.0.0.1:58080'
 test.use({ baseURL, locale: 'ru-RU' })
 
@@ -131,5 +131,105 @@ test('После входа товар в корзине, новый ПВЗ не
   await expect(recipient).toHaveValue('Тестовый покупатель')
   await page.getByRole('link', { name: 'В корзину', exact: true }).click()
   await remove.click()
+  await expect(page.getByText('Корзина пока пуста')).toBeVisible()
+})
+
+test('Оформление следит за корзиной во второй вкладке и сохраняет получателя и ПВЗ', async ({
+  page,
+  context,
+}) => {
+  await signIn(page, 'buyer')
+  await page.goto('/products/13')
+  await button(page, 'В корзину').click()
+  await expect(button(page, 'Увеличить количество')).toBeVisible()
+  const header = page.locator('header a[href="/cart"]')
+  await header.click()
+  await page.getByRole('link', { name: 'К оформлению' }).click()
+  const point = page.getByRole('radio', { name: /На Ордынке/ })
+  await point.check()
+  const recipient = page.getByLabel('Имя и фамилия')
+  await recipient.fill('Тестовый покупатель')
+  const pay = page.getByRole('button', { name: /^Оплатить/ })
+  await expect(pay).toHaveText('Оплатить 5 000 ₽')
+  await expect(pay).toBeEnabled()
+
+  const other = await context.newPage()
+  await other.goto('/products/14')
+  await button(other, 'В корзину').click()
+  await expect(header).toContainText('2')
+  await expect(page.getByText('Клавиатура Apple Wireless')).toBeVisible()
+  await expect(pay).toHaveText('Оплатить 8 000 ₽')
+  await expect(pay).toBeDisabled()
+  await expect(recipient).toHaveValue('Тестовый покупатель')
+  await expect(point).toBeChecked()
+  await button(page, 'Всё верно').click()
+  await expect(pay).toBeEnabled()
+
+  await button(other, 'Увеличить количество').click()
+  await expect(pay).toHaveText('Оплатить 11 000 ₽')
+  await expect(pay).toBeDisabled()
+  await other.locator('header a[href="/cart"]').click()
+  const keyboard = other.getByRole('article').filter({ hasText: 'Клавиатура Apple Wireless' })
+  await button(keyboard, 'Удалить из корзины').click()
+  await expect(pay).toHaveText('Оплатить 5 000 ₽')
+  await expect(page.getByText('Клавиатура Apple Wireless')).toHaveCount(0)
+  await expect(recipient).toHaveValue('Тестовый покупатель')
+  await expect(point).toBeChecked()
+  await button(other, 'Удалить из корзины').click()
+  await expect(page.getByText('Корзина пока пуста')).toBeVisible()
+  await expect(pay).toHaveCount(0)
+})
+
+async function holdCartResponse(page, path) {
+  const ready = Promise.withResolvers()
+  const release = Promise.withResolvers()
+  await page.route(
+    '**/api/v1/' + path,
+    async (route) => {
+      const response = await route.fetch()
+      ready.resolve()
+      await release.promise
+      await route.fulfill({ response })
+    },
+    { times: 1 },
+  )
+  return { ready: ready.promise, release: release.resolve }
+}
+
+test('Поздние ответы не возвращают старую корзину после правки в соседней вкладке', async ({
+  page,
+  context,
+}) => {
+  await signIn(page, 'buyer')
+  await page.goto('/products/13')
+  await button(page, 'В корзину').click()
+  const plus = button(page, 'Увеличить количество')
+  await expect(plus).toBeEnabled()
+
+  const other = await context.newPage()
+  const firstRead = await holdCartResponse(other, 'cart')
+  await other.goto('/checkout')
+  await firstRead.ready
+  await plus.click()
+  const pay = other.getByRole('button', { name: /^Оплатить/ })
+  await expect(pay).toHaveText('Оплатить 10 000 ₽')
+  firstRead.release()
+
+  await other.goto('/products/14')
+  const delayedChange = await holdCartResponse(page, 'cart/items/13')
+  await plus.click()
+  await delayedChange.ready
+  await button(other, 'В корзину').click()
+  const header = page.locator('header a[href="/cart"]')
+  await expect(header).toContainText('4')
+  delayedChange.release()
+  await expect(plus).toBeEnabled()
+  await expect(header).toContainText('4')
+
+  await header.click()
+  const headphones = page.getByRole('article').filter({ hasText: 'Apple AirPods Max' })
+  await button(headphones, 'Удалить из корзины').click()
+  await expect(headphones).toHaveCount(0)
+  await button(page, 'Удалить из корзины').click()
   await expect(page.getByText('Корзина пока пуста')).toBeVisible()
 })

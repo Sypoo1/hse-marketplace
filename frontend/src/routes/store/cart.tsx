@@ -86,8 +86,8 @@ function CartList({ cart }: { cart: Schema['CartSummary'] }) {
   const { data, error, isPending, isError, refetch } = useQuery({
     queryKey: ['cartPage', filters],
     refetchOnWindowFocus: 'always',
-    queryFn: () =>
-      read(api.GET('/api/v1/cart/items', { params: { query: { ...filters, size: 6 } } })),
+    queryFn: ({ signal }) =>
+      read(api.GET('/api/v1/cart/items', { signal, params: { query: { ...filters, size: 6 } } })),
   })
   return (
     <div className="min-w-0">

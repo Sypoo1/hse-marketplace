@@ -51,10 +51,30 @@ export async function update(...keys: string[]) {
   await Promise.all(keys.map((key) => queries.invalidateQueries({ queryKey: [key] })))
 }
 
-export async function syncCart(cart?: Schema['CartSummary']) {
-  if (!cart) return update('cart', 'cartPage')
-  // Первое чтение при входе может завершиться позже добавления товара из гостевого режима.
-  await queries.cancelQueries({ queryKey: ['cart'] })
+// Соседние вкладки получают метку сессии и сами запрашивают актуальную корзину.
+const cartChannel =
+  typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('polka.cart')
+let remoteChanges = 0
+export const remoteCartRevision = () => remoteChanges
+
+cartChannel?.addEventListener('message', ({ data }) => {
+  if (!data || data !== sessionId()) return
+  remoteChanges++
+  void syncCart()
+})
+
+export function notifyCartChange() {
+  cartChannel?.postMessage(sessionId())
+}
+
+export async function syncCart(cart?: Schema['CartSummary'], revision?: number) {
+  // Первое чтение тоже может опоздать. Отменяем его даже при ещё пустом кеше.
+  await Promise.all([
+    queries.cancelQueries({ queryKey: ['cart'] }),
+    queries.cancelQueries({ queryKey: ['cartPage'] }),
+  ])
+  // Пока шла запись, другая вкладка могла изменить корзину ещё раз.
+  if (!cart || revision !== remoteChanges) return update('cart', 'cartPage')
   queries.setQueryData(['cart'], cart)
   await update('cartPage')
 }

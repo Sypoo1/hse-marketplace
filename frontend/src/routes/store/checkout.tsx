@@ -3,7 +3,15 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import { ArrowLeft, Store } from 'lucide-react'
 import { api, ApiError, queries, read, type Schema, type User } from '../../api/client'
-import { useCart, update, refreshProducts, usePickup, syncCart } from '../../api/queries'
+import {
+  remoteCartRevision,
+  notifyCartChange,
+  useCart,
+  update,
+  refreshProducts,
+  usePickup,
+  syncCart,
+} from '../../api/queries'
 import { Failure, Loading } from '../../components/common/feedback'
 import { Button } from '../../components/ui/button'
 import { Field, value } from '../../components/ui/field'
@@ -52,18 +60,24 @@ function Contents({ lines }: { lines: Schema['CartLine'][] }) {
   )
 }
 
-type Preview = Schema['CartSummary']
+interface PaymentProps {
+  user: User
+  cart: Schema['CartSummary']
+  cartReady: boolean
+}
 
-function Payment({ user, initial }: { user: User; initial: Preview }) {
+function Payment({ user, cart, cartReady }: PaymentProps) {
   const navigate = useNavigate()
-  // Покупатель подтверждает именно показанную сумму, даже если кеш обновился в фоне.
-  const [cart, setCart] = useState(initial)
+  // Подтверждение покупателя действует только для показанного состава и цен.
+  const [reviewedVersion, setReviewedVersion] = useState(cart.cart_version)
+  const changed = reviewedVersion !== cart.cart_version
   const key = useRef<string | null>(null)
   const pickup = usePointId()
   const points = usePickup()
   const validPoint = points.data?.some((p) => p.id === pickup)
   const recipient = user.first_name + ' ' + user.last_name
   const payment = useMutation({
+    onMutate: remoteCartRevision,
     mutationFn: (form: FormData) => {
       key.current ??= crypto.randomUUID()
       return read(
@@ -78,6 +92,7 @@ function Payment({ user, initial }: { user: User; initial: Preview }) {
       )
     },
     async onSuccess(order) {
+      notifyCartChange()
       queries.setQueryData(['order', order.id], order)
       await Promise.all([
         navigate({ to: '/orders/$id', params: { id: String(order.id) }, replace: true }),
@@ -85,14 +100,16 @@ function Payment({ user, initial }: { user: User; initial: Preview }) {
         refreshProducts(),
       ])
     },
-    async onError(error) {
+    async onError(error, _, revision) {
       if (error instanceof ApiError && error.status === 409) {
         key.current = null
-        if (error.cart) setCart(error.cart)
-        await syncCart(error.cart)
+        await syncCart(error.cart, revision)
       }
     },
   })
+  const cartConflict = payment.error instanceof ApiError && !!payment.error.cart
+  const busy = !cartReady || payment.isPending
+  const canPay = validPoint && cart.checkout_ready && !changed && !busy
   return (
     <>
       <Link to="/cart" className="link mb-4 text-sm">
@@ -103,8 +120,7 @@ function Payment({ user, initial }: { user: User; initial: Preview }) {
         className="side-layout"
         onSubmit={(event) => {
           event.preventDefault()
-          if (validPoint && cart.checkout_ready && !payment.isPending)
-            payment.mutate(new FormData(event.currentTarget))
+          if (canPay) payment.mutate(new FormData(event.currentTarget))
         }}
       >
         <div className="grid min-w-0 gap-6">
@@ -128,9 +144,27 @@ function Payment({ user, initial }: { user: User; initial: Preview }) {
           <Contents lines={cart.items} />
         </div>
         <div className="grid min-w-0 gap-4 lg:sticky lg:top-28">
-          <Failure error={payment.error} />
+          {!(changed && cartConflict) && <Failure error={payment.error} />}
           <Summary cart={cart}>
-            <Button size="lg" type="submit" disabled={!validPoint || payment.isPending}>
+            {changed && (
+              <div
+                key={cart.cart_version}
+                className="grid gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"
+              >
+                <p role="alert">Корзина изменилась. Проверьте товары и итоговую сумму.</p>
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    setReviewedVersion(cart.cart_version)
+                    payment.reset()
+                  }}
+                >
+                  Всё верно
+                </Button>
+              </div>
+            )}
+            <Button size="lg" type="submit" disabled={!canPay}>
               {payment.isPending ? 'Оформляем…' : 'Оплатить ' + money(cart.cart_total)}
             </Button>
             <p className="subtle">
@@ -152,7 +186,16 @@ function Payment({ user, initial }: { user: User; initial: Preview }) {
 export function Checkout({ user }: { user: User }) {
   const cart = useCart()
   if (cart.isPending) return <Loading />
-  if (cart.isError) return <Failure error={cart.error} retry={cart.refetch} />
+  if (cart.isLoadingError) return <Failure error={cart.error} retry={cart.refetch} />
   if (!cart.data.items.length) return <EmptyCart />
-  return <Payment user={user} initial={cart.data} />
+  return (
+    <>
+      <Failure error={cart.error} retry={cart.refetch} />
+      <Payment
+        user={user}
+        cart={cart.data}
+        cartReady={cart.isSuccess && cart.fetchStatus === 'idle'}
+      />
+    </>
+  )
 }
