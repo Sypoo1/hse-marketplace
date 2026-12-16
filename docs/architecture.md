@@ -8,13 +8,13 @@
 
 ```mermaid
 flowchart TB
-    UI["Браузер · React"] <-->|"HTTP и SSE"| Web["Nginx"]
-    Web <-->|"API, фото и события"| API["FastAPI · CatBoost на CPU"]
+    UI["Браузер · React"] <--> Web["Nginx"]
+    Web <-->|"REST и SSE"| API["FastAPI · CatBoost"]
+    API <--> DB[("PostgreSQL")]
     API <-->|"Кеш и Pub/Sub"| Redis[("Redis")]
-    API <-->|"Данные магазина"| DB[("PostgreSQL")]
+    Worker["Celery Worker"] -->|"Чтение"| DB
+    Worker <-->|"Очередь и кеш"| Redis
     Beat["Celery Beat"] -->|"Раз в минуту"| Redis
-    Redis <-->|"Очередь и кеш"| Worker["Celery Worker"]
-    Worker -->|"Чтение"| DB
 ```
 
 | Область | Технологии |
