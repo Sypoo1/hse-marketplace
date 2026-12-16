@@ -52,7 +52,7 @@ function CartItem({ line }: { line: Line }) {
       {product && (
         <div className="col-span-full flex items-center justify-between gap-3 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:grid">
           <div className="w-[138px]">
-            <CartButton product={product} />
+            <CartButton product={product} allowRemove={false} />
           </div>
           {!issue && <strong className="text-lg sm:text-center">{money(subtotal)}</strong>}
         </div>
@@ -85,6 +85,7 @@ function CartList({ cart }: { cart: Schema['CartSummary'] }) {
   const filtered = !!filters.category_id || !!filters.seller_id
   const { data, error, isPending, isError, refetch } = useQuery({
     queryKey: ['cartPage', filters],
+    refetchOnWindowFocus: 'always',
     queryFn: () =>
       read(api.GET('/api/v1/cart/items', { params: { query: { ...filters, size: 6 } } })),
   })

@@ -44,7 +44,13 @@ export function RemoveItem({ id }: { id: number }) {
   )
 }
 
-export function CartButton({ product, large = false }: { product: Product; large?: boolean }) {
+interface CartButtonProps {
+  product: Product
+  large?: boolean
+  allowRemove?: boolean
+}
+
+export function CartButton({ product, large = false, allowRemove = true }: CartButtonProps) {
   const signIn = useSignIn()
   const active = useSession()
   const cart = useCart()
@@ -52,6 +58,8 @@ export function CartButton({ product, large = false }: { product: Product; large
   const change = useQuantity(product.id, count)
   const pending = change.isPending || (active && cart.isPending)
   const limit = Math.min(99, product.stock)
+  const decreased = Math.min(count - 1, limit)
+  const remove = allowRemove && decreased === 0
   return (
     <div className="grid gap-1">
       {count === 0 ? (
@@ -83,11 +91,11 @@ export function CartButton({ product, large = false }: { product: Product; large
           <Button
             variant="secondary"
             size="icon"
-            aria-label="Уменьшить количество"
-            disabled={pending}
-            onClick={() => change.mutate(Math.min(count - 1, limit))}
+            aria-label={remove ? 'Удалить из корзины' : 'Уменьшить количество'}
+            disabled={pending || (decreased === 0 && !allowRemove)}
+            onClick={() => change.mutate(decreased)}
           >
-            {count === 1 || limit === 0 ? <Trash2 /> : <Minus />}
+            {remove ? <Trash2 /> : <Minus />}
           </Button>
           <span aria-live="polite" className="text-sm font-extrabold tabular-nums">
             {count} шт.
