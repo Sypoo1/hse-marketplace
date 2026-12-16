@@ -11,13 +11,21 @@ export default function Admin() {
       {() => (
         <Workspace
           title="Управление площадкой"
-          sections={{
-            Магазины: <DirectoryList key="sellers" kind="sellers" />,
-            'Пункты выдачи': <DirectoryList key="pickup" kind="pickup" />,
-            Товары: <Moderation />,
-            Заказы: <MarketplaceOrders />,
-            Баннер: <BannerSettings />,
-          }}
+          sections={[
+            {
+              id: 'shops',
+              label: 'Магазины',
+              content: <DirectoryList key="sellers" kind="sellers" />,
+            },
+            {
+              id: 'pickup',
+              label: 'Пункты выдачи',
+              content: <DirectoryList key="pickup" kind="pickup" />,
+            },
+            { id: 'products', label: 'Товары', content: <Moderation /> },
+            { id: 'orders', label: 'Заказы', content: <MarketplaceOrders /> },
+            { id: 'banner', label: 'Баннер', content: <BannerSettings /> },
+          ]}
         />
       )}
     </Gate>

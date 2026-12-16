@@ -10,6 +10,7 @@ import { Button } from '../components/ui/button'
 import { Access, Gate } from '../features/account/access'
 import { parseFilters } from '../features/catalog/filters'
 import { StoreLayout } from '../layouts/store'
+import { parseSection } from '../layouts/workspace'
 import { Home } from './store/home'
 import { Catalog } from './store/catalog'
 import { ProductPage } from './store/product'
@@ -74,11 +75,13 @@ const profile = createRoute({
 const seller = createRoute({
   getParentRoute,
   path: '/seller',
+  validateSearch: parseSection,
   component: lazyRouteComponent(() => import('./seller')),
 })
 const admin = createRoute({
   getParentRoute,
   path: '/admin',
+  validateSearch: parseSection,
   component: lazyRouteComponent(() => import('./admin')),
 })
 

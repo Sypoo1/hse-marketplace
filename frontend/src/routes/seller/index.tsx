@@ -9,7 +9,10 @@ export default function Seller() {
       {(user) => (
         <Workspace
           title={user.seller?.name ?? 'Мой магазин'}
-          sections={{ Товары: <ShopProducts />, Заказы: <Sales /> }}
+          sections={[
+            { id: 'products', label: 'Товары', content: <ShopProducts /> },
+            { id: 'orders', label: 'Заказы', content: <Sales /> },
+          ]}
         />
       )}
     </Gate>

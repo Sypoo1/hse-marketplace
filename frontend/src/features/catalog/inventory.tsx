@@ -62,7 +62,7 @@ export function Inventory({ mode, create, actions }: Props) {
           key={filters.q}
           aria-label="Название или описание"
           defaultValue={filters.q}
-          placeholder="Название или описание"
+          placeholder={mode === 'seller' ? 'Мои товары' : 'Поиск товаров'}
         />
         <Button type="submit" variant="secondary" aria-label="Поиск в кабинете">
           <Search />

@@ -1,4 +1,4 @@
-import { Link, Outlet, useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, Outlet, useLocation, useNavigate, useSearch } from '@tanstack/react-router'
 import {
   BookOpen,
   Dumbbell,
@@ -82,7 +82,7 @@ function AccountLinks() {
   const item =
     'relative grid max-w-24 justify-items-center gap-1 text-[11px] font-bold transition-colors hover:text-brand sm:text-xs [&.active]:text-brand'
   return (
-    <div className="ml-auto flex items-center justify-end gap-3 sm:gap-6 lg:gap-8">
+    <div className="col-end-[-1] ml-auto flex items-center justify-end gap-3 sm:gap-6 lg:gap-8">
       {!active ? (
         <button type="button" onClick={() => open()} className={item}>
           <UserRound className="size-5.5 sm:size-6" />
@@ -167,6 +167,9 @@ function Navigation() {
 }
 
 export function StoreLayout() {
+  const workspace = useLocation({
+    select: ({ pathname }) => pathname === '/seller' || pathname === '/admin',
+  })
   return (
     <>
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md">
@@ -178,11 +181,11 @@ export function StoreLayout() {
               Каталог
             </Link>
           </Button>
-          <SearchBox />
+          {!workspace && <SearchBox />}
           <AccountLinks />
         </div>
       </header>
-      <Navigation />
+      {!workspace && <Navigation />}
       <main className="wrap flex-1 pt-2 pb-14">
         <Outlet />
       </main>
