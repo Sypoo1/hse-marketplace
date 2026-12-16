@@ -11,22 +11,27 @@ export const queries = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: 20_000, refetchOnWindowFocus: true } },
 })
 
-// Вкладка хранит только случайный селектор cookie. Он сам по себе не даёт доступа.
-const tabKey = 'polka.tab'
+// Общий для вкладок идентификатор выбирает HttpOnly cookie. Токены в Web Storage не пишем.
+const sessionKey = 'polka.browser'
 sessionStorage.removeItem('polka.session')
-const savedTab = sessionStorage.getItem(tabKey)
+sessionStorage.removeItem('polka.tab')
+
 interface Session {
-  tab: string
+  id: string
   access?: string
   renewal?: Promise<void>
 }
-let session: Session | null =
-  savedTab && /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(savedTab)
-    ? { tab: savedTab }
-    : null
+
+function storedId() {
+  const id = localStorage.getItem(sessionKey)
+  return id && /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id) ? id : null
+}
+
+const saved = storedId()
+let session: Session | null = saved ? { id: saved } : null
 const listeners = new Set<() => void>()
 
-export const signedIn = () => !!session
+export const sessionId = () => session?.id ?? null
 
 export function subscribe(callback: () => void) {
   listeners.add(callback)
@@ -35,15 +40,29 @@ export function subscribe(callback: () => void) {
   }
 }
 
-export function changeUser(next: Session | null) {
-  queries.clear()
+function applySession(next: Session | null) {
+  if (session || !next) sessionStorage.removeItem('polka.pickup')
   session = next
-  if (next) sessionStorage.setItem(tabKey, next.tab)
-  else {
-    sessionStorage.removeItem(tabKey)
-    sessionStorage.removeItem('polka.pickup')
-  }
+  queries.clear()
   listeners.forEach((fn) => fn())
+}
+
+function syncSession() {
+  // Читаем последнее значение, даже если события входа и выхода пришли с задержкой.
+  const id = storedId()
+  if (id !== sessionId()) applySession(id ? { id } : null)
+}
+
+addEventListener('storage', (event) => {
+  if (event.key === sessionKey || event.key === null) syncSession()
+})
+addEventListener('pageshow', syncSession)
+
+export function changeUser(next: Session | null) {
+  if (next) localStorage.setItem(sessionKey, next.id)
+  else if (sessionId() === storedId()) localStorage.removeItem(sessionKey)
+  else return syncSession()
+  applySession(next)
 }
 
 type FailureBody = Schema['ApiProblem'] | Schema['CheckoutConflict']
@@ -75,24 +94,29 @@ async function ensureSuccess(response: Response) {
   throw new ApiError(response.status, fields, message, cart)
 }
 
-function requireCurrent(started: Session) {
-  if (session !== started) throw new DOMException('Сессия изменена', 'AbortError')
+function requireCurrent(started: Session | null) {
+  if (session !== started || storedId() !== sessionId())
+    throw new DOMException('Сессия изменена', 'AbortError')
 }
 
 async function renew(started: Session) {
-  const res = await fetch('/api/v1/auth/browser/refresh', {
-    method: 'POST',
-    headers: { 'X-Polka-Tab': started.tab },
+  // После каждого обмена сервер заменяет cookie. Следующая вкладка должна получить новую.
+  await navigator.locks.request('polka.refresh', async () => {
+    requireCurrent(started)
+    const res = await fetch('/api/v1/auth/browser/refresh', {
+      method: 'POST',
+      headers: { 'X-Polka-Tab': started.id },
+    })
+    requireCurrent(started)
+    if (res.status === 401) changeUser(null)
+    await ensureSuccess(res)
+    const next: Schema['AccessToken'] = await res.json()
+    requireCurrent(started)
+    started.access = next.access_token
   })
-  requireCurrent(started)
-  if (res.status === 401) changeUser(null)
-  await ensureSuccess(res)
-  const next: Schema['AccessToken'] = await res.json()
-  requireCurrent(started)
-  started.access = next.access_token
 }
 
-// После перезагрузки и при одновременных 401 обмениваем cookie только один раз.
+// Параллельные запросы одной страницы ждут один и тот же обмен.
 function refreshOnce(started: Session) {
   started.renewal ??= renew(started).finally(() => {
     started.renewal = undefined
@@ -111,7 +135,7 @@ export async function authenticatedFetch(request: Request) {
   requireCurrent(started)
   const previous = started.access
   request.headers.set('Authorization', 'Bearer ' + previous)
-  if (url.pathname.startsWith('/api/v1/auth/')) request.headers.set('X-Polka-Tab', started.tab)
+  if (url.pathname.startsWith('/api/v1/auth/')) request.headers.set('X-Polka-Tab', started.id)
   const response = await fetch(request.clone())
   requireCurrent(started)
   if (response.status !== 401) return ensureSuccess(response)
@@ -128,14 +152,16 @@ export async function authenticatedFetch(request: Request) {
 export const api = createClient<paths>({ baseUrl: location.origin, fetch: authenticatedFetch })
 
 export async function signIn(body: Schema['Credentials']) {
-  const tab = crypto.randomUUID()
+  const id = crypto.randomUUID()
+  const previous = session
   const result = await read(
     api.POST('/api/v1/auth/browser/login', {
-      params: { header: { 'X-Polka-Tab': tab } },
+      params: { header: { 'X-Polka-Tab': id } },
       body,
     }),
   )
-  changeUser({ tab, access: result.access_token })
+  requireCurrent(previous)
+  changeUser({ id, access: result.access_token })
 }
 
 export async function read<T>(request: Promise<{ data?: T }>) {

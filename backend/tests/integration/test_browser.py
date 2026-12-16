@@ -21,7 +21,7 @@ async def web_login(client, login):
     return tab, response
 
 
-async def test_independent_tabs_and_logout(client):
+async def test_independent_browser_sessions_and_logout(client):
     client.base_url = "https://test/api/v1/"
     for login in ("buyer", "seller"):
         await register(client, login)

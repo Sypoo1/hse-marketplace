@@ -62,14 +62,14 @@ async def browser_login(
     db: DB,
     cache: Store,
 ) -> AccessToken:
-    """Доступ для вкладки. Одноразовый токен обновления доступен только через HttpOnly."""
+    """Войти в браузере. Токен обновления сохраняется в HttpOnly cookie."""
     pair = await auth.authenticate(db, data, browser.settings, cache)
     return browser.grant(pair)
 
 
 @router.post("/auth/browser/refresh")
 async def browser_refresh(browser: Browser, db: DB) -> AccessToken:
-    """Обновить токены только для текущей вкладки."""
+    """Обновить общую сессию браузера и выдать токен доступа странице."""
     secret = browser.refresh_token
     if not secret:
         raise auth.unauthorized()

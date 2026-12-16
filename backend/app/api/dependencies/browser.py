@@ -1,4 +1,4 @@
-"""Для каждой вкладки выбираем свою cookie, не сохраняя секрет в Web Storage."""
+"""Вкладки профиля используют одну HttpOnly cookie для обновления сессии."""
 
 from dataclasses import dataclass
 from typing import Annotated
@@ -44,7 +44,7 @@ class BrowserSession:
 async def browser_cookie(
     request: Request, response: Response, tab: Annotated[UUID, Header(alias="X-Polka-Tab")]
 ) -> BrowserSession:
-    # Явный нестандартный заголовок обязателен. Сайт и API имеют общий origin.
+    # Имя заголовка сохранено для клиентов API v1. Теперь вкладки передают общую метку.
     origin = request.headers.get("origin")
     if origin and origin != f"{request.url.scheme}://{request.url.netloc}":
         raise HTTPException(403, "Войдите на сайте магазина")

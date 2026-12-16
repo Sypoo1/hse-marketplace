@@ -1,7 +1,7 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { api, ApiError, signIn, type User } from '../../api/client'
-import { useAccount, useSession } from '../../api/queries'
+import { useAccount, useSession, useSessionId } from '../../api/queries'
 import { Failure, Empty, Loading } from '../../components/common/feedback'
 import { Button } from '../../components/ui/button'
 import { Modal } from '../../components/ui/dialog'
@@ -17,10 +17,13 @@ export const useSignIn = () => useContext(SignIn)
 export function Access({ children }: { children: ReactNode }) {
   const [dialog, setDialog] = useState<{ intent?: Intent } | null>(null)
   const action = useMutation({ mutationFn: (intent: Intent) => intent.resume() })
-  const active = useSession()
+  const active = useSessionId()
+  useEffect(() => {
+    if (active) setDialog(null)
+  }, [active])
   return (
     <SignIn.Provider value={(intent) => setDialog({ intent })}>
-      <div key={String(active)} className="flex min-h-dvh flex-col">
+      <div key={active ?? 'guest'} className="flex min-h-dvh flex-col">
         {children}
       </div>
       {dialog && !active && (

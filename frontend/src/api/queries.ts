@@ -1,9 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { api, queries, read, subscribe, signedIn, type Schema } from './client'
+import { api, queries, read, subscribe, sessionId, type Schema } from './client'
+
+export function useSessionId() {
+  return useSyncExternalStore(subscribe, sessionId)
+}
 
 export function useSession() {
-  return useSyncExternalStore(subscribe, signedIn)
+  return !!useSessionId()
 }
 
 export function useAccount() {

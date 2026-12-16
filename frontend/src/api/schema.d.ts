@@ -125,7 +125,7 @@ export interface paths {
         put?: never;
         /**
          * Browser Login
-         * @description Доступ для вкладки. Одноразовый токен обновления доступен только через HttpOnly.
+         * @description Войти в браузере. Токен обновления сохраняется в HttpOnly cookie.
          */
         post: operations["browser_login_api_v1_auth_browser_login_post"];
         delete?: never;
@@ -145,7 +145,7 @@ export interface paths {
         put?: never;
         /**
          * Browser Refresh
-         * @description Обновить токены только для текущей вкладки.
+         * @description Обновить общую сессию браузера и выдать токен доступа странице.
          */
         post: operations["browser_refresh_api_v1_auth_browser_refresh_post"];
         delete?: never;
