@@ -1,4 +1,4 @@
-"""Сопоставление успешных HTTP-запросов тестов с операциями из OpenAPI."""
+"""Проверка операций и кодов ответа OpenAPI по HTTP-запросам тестов."""
 
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -92,6 +92,18 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     print(f"\nOpenAPI 2xx — {len(items) - len(missing)}/{len(items)}")
     if missing or not items:
         print("Без успешного ответа", *missing, sep="\n")
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
+        return
+    # Swagger UI помечает ответ как Undocumented, если есть только общее описание 4XX.
+    paths = app.openapi()["paths"]
+    undocumented = [
+        f"{op.method} {op.path} → {code}"
+        for op in items
+        for code in sorted(op.codes)
+        if str(code) not in paths[op.path][op.method.lower()]["responses"]
+    ]
+    if undocumented:
+        print("Коды без описания в OpenAPI", *undocumented, sep="\n")
         session.exitstatus = pytest.ExitCode.TESTS_FAILED
         return
     REPORT.write_text(render(items), encoding="utf-8")

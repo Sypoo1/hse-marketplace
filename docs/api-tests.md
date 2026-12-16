@@ -18,7 +18,7 @@
 | `POST /api/v1/auth/browser/login` | 200, 401, 403, 422 | [browser] |
 | `POST /api/v1/auth/browser/refresh` | 200, 401, 403 | [browser] |
 | `POST /api/v1/auth/change-password` | 204, 400, 422 | [auth], [browser] |
-| `POST /api/v1/auth/login` | 200, 401, 429, 503 | [e2e], [auth], [banner], [cart], [catalog], [checkout], [events], [idempotency], [images], [input], [login_limits], [openapi], [pickup], [recommendations], [reviews], [sales], [seed], [seller_products], [sellers], [tasks], [views] |
+| `POST /api/v1/auth/login` | 200, 401, 422, 429, 503 | [e2e], [auth], [banner], [cart], [catalog], [checkout], [events], [idempotency], [images], [input], [login_limits], [openapi], [pickup], [recommendations], [reviews], [sales], [seed], [seller_products], [sellers], [tasks], [views] |
 | `POST /api/v1/auth/logout` | 204 | [auth], [browser], [idempotency] |
 | `POST /api/v1/auth/refresh` | 200, 401 | [auth] |
 | `POST /api/v1/auth/register` | 201, 409, 422 | [e2e], [auth], [banner], [browser], [cart], [catalog], [checkout], [events], [idempotency], [images], [input], [login_limits], [openapi], [pickup], [recommendations], [reviews], [sales], [seller_products], [sellers], [tasks], [views] |
