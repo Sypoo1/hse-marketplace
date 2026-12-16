@@ -17,6 +17,8 @@ env:
   RAYON_NUM_THREADS: "2"
   UV_THREADPOOL_SIZE: "2"
   COMPOSE_PARALLEL_LIMIT: "1"
+  WEB_PORT: "58080"
+  API_PORT: "58008"
 
 jobs:
   checks:
@@ -52,9 +54,14 @@ jobs:
       - name: Build and verify the full stack
         run: |
           docker compose up --build -d --wait --wait-timeout 150
-          curl -fsS http://127.0.0.1:8080/ | grep 'Полка'
-          curl -fsS http://127.0.0.1:8080/api/v1/health
-          curl -fsS http://127.0.0.1:8080/api/v1/products | python -c 'import json, sys; assert json.load(sys.stdin)["total"] == 30'
+          curl -fsS http://127.0.0.1:$WEB_PORT/ | grep 'Полка'
+          curl -fsS http://127.0.0.1:$WEB_PORT/api/v1/health
+          curl -fsS http://127.0.0.1:$WEB_PORT/api/v1/products | python -c 'import json, sys; assert json.load(sys.stdin)["total"] == 30'
+      - name: Test storefront in Chromium
+        working-directory: frontend
+        run: |
+          ./node_modules/.bin/playwright install --with-deps --only-shell chromium
+          npm run test:browser
       - name: Container diagnostics
         if: failure()
         run: |

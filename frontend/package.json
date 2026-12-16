@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node --experimental-strip-types --test --test-concurrency=1 tests/*.test.mjs",
+    "test:browser": "playwright test tests/browser.spec.mjs --workers=1 --reporter=list",
     "dev": "vite",
     "generate": "uv run --directory ../backend --locked python -c 'import json; from app.main import app; print(json.dumps(app.openapi()))' | openapi-typescript --output src/api/schema.d.ts --alphabetize",
     "typecheck": "tsc --noEmit",
@@ -27,6 +28,7 @@
     "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@tailwindcss/vite": "^4.1.0",
     "@types/node": "^24.3.0",
     "@types/react": "^19.2.0",

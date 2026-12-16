@@ -1,0 +1,135 @@
+import { expect, test } from '@playwright/test'
+
+// Сценарий с пунктом выдачи меняет демоданные на отдельном стенде.
+const baseURL = 'http://127.0.0.1:58080'
+test.use({ baseURL, locale: 'ru-RU' })
+
+const button = (root, name) => root.getByRole('button', { name, exact: true })
+const profile = (page) => page.locator('header a[href="/profile"]')
+
+async function submitLogin(page, login) {
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Логин').fill(login)
+  await dialog.getByLabel('Пароль', { exact: true }).fill('market-demo')
+  await button(dialog, 'Войти').click()
+  await expect(dialog).toBeHidden()
+  await expect(profile(page)).toBeVisible()
+}
+
+async function signIn(page, login) {
+  await page.goto('/')
+  await button(page.locator('header'), 'Войти').click()
+  await submitLogin(page, login)
+}
+
+test('Вход, параллельная перезагрузка, выход и смена роли во всех вкладках', async ({
+  context,
+  page,
+}) => {
+  const cart = await context.newPage()
+  await cart.goto('/cart')
+  await expect(cart.getByText('Войдите в аккаунт')).toBeVisible()
+
+  await signIn(page, 'buyer')
+  await expect(profile(cart)).toHaveText('Алексей')
+  const [product] = await Promise.all([
+    context.waitForEvent('page'),
+    page.locator('a.hero').click({ button: 'middle' }),
+  ])
+  await expect(product).toHaveURL(/\/products\/\d+$/)
+  await expect(profile(product)).toHaveText('Алексей')
+
+  const tabs = [page, cart, product]
+  await Promise.all(tabs.map((tab) => tab.reload()))
+  for (const tab of tabs) await expect(profile(tab)).toHaveText('Алексей')
+
+  await profile(product).click()
+  await button(product, 'Выйти').click()
+  for (const tab of tabs) await expect(button(tab.locator('header'), 'Войти')).toBeVisible()
+  await expect(cart.getByText('Войдите в аккаунт')).toBeVisible()
+  await signIn(cart, 'tech')
+  for (const tab of tabs) await expect(profile(tab)).toHaveText('Илья')
+})
+
+test('Все разделы админки видны на телефоне, выбор сохраняется при перезагрузке', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await signIn(page, 'admin')
+  await page.goto('/admin')
+  const navigation = page.getByRole('group', { name: 'Разделы кабинета' })
+  for (const name of ['Магазины', 'Пункты выдачи', 'Товары', 'Заказы', 'Баннер']) {
+    await expect(button(navigation, name)).toBeInViewport({ ratio: 1 })
+  }
+  await button(navigation, 'Баннер').click()
+  await expect(page).toHaveURL(/section=banner/)
+  await page.reload()
+  await expect(button(navigation, 'Баннер')).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('У продавца один поиск по своим товарам, кнопка «Назад» возвращает к заказам', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await signIn(page, 'tech')
+  await page.goto('/seller?section=orders')
+  const navigation = page.getByRole('group', { name: 'Разделы кабинета' })
+  await button(navigation, 'Товары').click()
+  const search = page.getByRole('searchbox')
+  await expect(search).toHaveCount(1)
+  await search.fill('AirPods Max')
+  await button(page, 'Поиск в кабинете').click()
+  await expect(page.locator('main article h3')).toHaveText(['Apple AirPods Max'])
+  await page.goBack()
+  await expect(button(navigation, 'Заказы')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('main details').first()).toBeVisible()
+})
+
+test('После входа товар в корзине, новый ПВЗ не сбрасывает выбор при оформлении', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(45000)
+  await page.goto('/products/14')
+  await button(page, 'В корзину').click()
+  await submitLogin(page, 'buyer2')
+  await expect(button(page, 'Увеличить количество')).toBeVisible()
+  await page.locator('header a[href="/cart"]').click()
+  const remove = button(page, 'Удалить из корзины')
+  const minus = button(page, 'Уменьшить количество')
+  await expect(remove).toHaveCount(1)
+  await expect(minus).toBeDisabled()
+  await button(page, 'Увеличить количество').click()
+  const quantity = page.locator('main article [aria-live="polite"]')
+  await expect(quantity).toHaveText('2 шт.')
+  await minus.click()
+  await expect(quantity).toHaveText('1 шт.')
+  await expect(minus).toBeDisabled()
+  await page.getByRole('link', { name: 'К оформлению' }).click()
+  const selected = page.getByRole('radio', { name: /На Ордынке/ })
+  await selected.check()
+  const recipient = page.getByLabel('Имя и фамилия')
+  await recipient.fill('Тестовый покупатель')
+
+  const name = 'У библиотеки ' + crypto.randomUUID().slice(0, 8)
+  const admin = await browser.newPage({ baseURL })
+  try {
+    await signIn(admin, 'admin')
+    await admin.goto('/admin?section=pickup')
+    await button(admin, 'Добавить пункт').click()
+    const form = admin.getByRole('dialog')
+    await form.getByLabel('Название').fill(name)
+    await form.getByLabel('Адрес').fill('Учебный город, Университетская улица, 9')
+    await button(form, 'Сохранить пункт').click()
+    await expect(form).toBeHidden()
+  } finally {
+    await admin.close()
+  }
+  await page.bringToFront()
+  await expect(page.getByRole('radio', { name })).toBeVisible({ timeout: 15000 })
+  await expect(selected).toBeChecked()
+  await expect(recipient).toHaveValue('Тестовый покупатель')
+  await page.getByRole('link', { name: 'В корзину', exact: true }).click()
+  await remove.click()
+  await expect(page.getByText('Корзина пока пуста')).toBeVisible()
+})
