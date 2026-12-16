@@ -6,13 +6,15 @@
 
 ## Локальный стенд
 
+Вход действует во всех вкладках одного профиля по одному адресу. Для показа используйте [localhost:8080](http://localhost:8080) во всех вкладках. У `127.0.0.1` и `localhost` разные хранилища. После перехода с версии, где вход действовал только в одной вкладке, войдите один раз заново.
+
 Для запуска в фоне с ожиданием готовности выполните
 
 ```sh
 docker-compose up --build -d --wait --wait-timeout 150
 ```
 
-PostgreSQL и Redis доступны внутри сети Compose. На компьютере открыты только порты [витрины](http://127.0.0.1:8080) и [API](http://127.0.0.1:8000/docs) на петлевом интерфейсе. Если один из них занят, можно выбрать другие порты.
+PostgreSQL и Redis доступны внутри сети Compose. На компьютере открыты только порты [витрины](http://localhost:8080) и [API](http://localhost:8000/docs) на петлевом интерфейсе. Если один из них занят, можно выбрать другие порты.
 
 ```sh
 WEB_PORT=8081 API_PORT=8001 docker-compose up --build
@@ -38,7 +40,7 @@ curl -fsS http://127.0.0.1:8080/api/v1/health
 
 ## Проверки кода
 
-Для разработки нужны Python 3.13, [uv](https://docs.astral.sh/uv/), Node.js 22 с npm и Docker Compose. Версии зависимостей зафиксированы в [uv.lock](../backend/uv.lock) и [package-lock.json](../frontend/package-lock.json).
+Для проверок с `pre-commit` и `git diff` работайте в клоне Git. Для разработки нужны Python 3.13, [uv](https://docs.astral.sh/uv/), Node.js 22 с npm и Docker Compose. Версии зависимостей зафиксированы в [uv.lock](../backend/uv.lock) и [package-lock.json](../frontend/package-lock.json).
 
 ```sh
 uv sync --directory backend --locked
@@ -48,7 +50,7 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-[Локальные проверки](../.pre-commit-config.yaml) запускают Ruff, ty, сверку типов OpenAPI, TypeScript и Prettier. Их можно запустить без установки Git-хука. [GitHub Actions](../.github/workflows/ci.yml) дополнительно выполняет тесты API и проверяет запуск приложения через Compose.
+[Локальные проверки](../.pre-commit-config.yaml) запускают Ruff, ty, сверку типов OpenAPI, TypeScript и Prettier. Их можно запустить без установки Git-хука. [GitHub Actions](../.github/workflows/ci.yml) также запускает тесты с PostgreSQL и Redis, собирает приложение через Compose и проверяет витрину в Chromium.
 
 ## Тесты с PostgreSQL и Redis
 
@@ -70,6 +72,21 @@ uv run --directory backend --locked pytest examples/test_e2e.py
 ```
 
 Тесты запускают Uvicorn на свободном порту. Первый оформляет покупку в двух магазинах, проверяет суммы, пустую корзину, событие через SSE, переподключение и право на отзыв. Второй закрывает ответ после заголовков, заново наполняет корзину и восемь раз параллельно повторяет оплату с исходным ключом. Сценарий проверки в браузере приведён в [плане защиты](plan.md#сценарий-защиты).
+
+## Проверка в браузере
+
+[Сценарии Playwright](../frontend/tests/browser.spec.mjs) проверяют общий вход и выход в трёх вкладках, мобильную админку, поиск продавца, корзину и обновление ПВЗ на открытой странице оформления.
+
+Сначала установите [зависимости проекта](#проверки-кода). Для тестов нужен отдельный стенд с исходным демокаталогом и свободными портами `58080` и `58008`. Нагрузочную проверку запускайте отдельно, она использует те же порты.
+
+```sh
+(cd frontend && ./node_modules/.bin/playwright install --only-shell chromium)
+WEB_PORT=58080 API_PORT=58008 MARKET_DEMO=true docker-compose -p polka-browser -f compose.yaml up --build -d --wait --wait-timeout 150
+npm --prefix frontend run test:browser
+docker-compose -p polka-browser -f compose.yaml down
+```
+
+Тест создаёт пункт выдачи в базе `polka-browser`. После остановки стенда данные сохраняются. Для обычного [запуска магазина](../README.md#быстрый-запуск) Playwright и Chromium устанавливать отдельно не нужно.
 
 ## Нагрузочная проверка
 
