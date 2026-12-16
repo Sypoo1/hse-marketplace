@@ -233,3 +233,44 @@ test('Поздние ответы не возвращают старую кор�
   await button(page, 'Удалить из корзины').click()
   await expect(page.getByText('Корзина пока пуста')).toBeVisible()
 })
+
+async function addToCart(page, id) {
+  await page.goto('/products/' + id)
+  await button(page, 'В корзину').click()
+  await expect(button(page, 'Увеличить количество')).toBeEnabled()
+}
+
+test('Корзина сбрасывает только исчезнувший фильтр и не возвращает его при добавлении', async ({
+  page,
+  context,
+}) => {
+  await signIn(page, 'buyer2')
+  for (const id of [3, 5, 28]) await addToCart(page, id)
+  await page.goto('/cart')
+  const shop = page.getByLabel('Магазин', { exact: true })
+  const category = page.getByLabel('Категория', { exact: true })
+  const items = page.getByRole('article')
+  await shop.selectOption({ label: 'UrbanShop' })
+  await category.selectOption({ label: 'Аксессуары' })
+  await expect(items).toContainText('Городской рюкзак Cloud')
+  await button(page, 'Удалить из корзины').click()
+  await expect(category).toHaveValue('')
+  await expect(items).toContainText('Настольная лампа Lumi')
+  await expect(shop.locator('option:checked')).toHaveText('UrbanShop')
+
+  await category.selectOption({ label: 'Дом' })
+  const other = await context.newPage()
+  await other.goto('/products/5')
+  await button(other, 'Удалить из корзины').click()
+  await expect(shop).toHaveValue('')
+  await expect(items).toContainText('Погружной блендер Mix')
+  await expect(category.locator('option:checked')).toHaveText('Дом')
+
+  await button(other, 'В корзину').click()
+  await expect(items).toHaveCount(2)
+  await expect(shop).toHaveValue('')
+  await button(other, 'Удалить из корзины').click()
+  await expect(items).toHaveCount(1)
+  await button(page, 'Удалить из корзины').click()
+  await expect(page.getByText('Корзина пока пуста')).toBeVisible()
+})

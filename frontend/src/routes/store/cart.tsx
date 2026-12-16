@@ -67,21 +67,30 @@ interface Filters {
   page: number
 }
 
-function choices(lines: Line[], key: 'seller' | 'category') {
+function choices(lines: Line[], key: 'seller' | 'category', selected?: number) {
   const options = new Map<number, string>()
   for (const line of lines) {
     const option = line.product?.[key]
     if (option) options.set(option.id, option.name)
   }
-  return [...options].map(([id, name]) => (
-    <option key={id} value={id}>
-      {name}
-    </option>
-  ))
+  return {
+    value: selected !== undefined && options.has(selected) ? selected : undefined,
+    options: [...options].map(([id, name]) => (
+      <option key={id} value={id}>
+        {name}
+      </option>
+    )),
+  }
 }
 
 function CartList({ cart }: { cart: Schema['CartSummary'] }) {
   const [filters, set] = useState<Filters>({ page: 1 })
+  const seller = choices(cart.items, 'seller', filters.seller_id)
+  const category = choices(cart.items, 'category', filters.category_id)
+  // Удалённая позиция может вернуться, но старый фильтр не должен включаться снова.
+  if (seller.value !== filters.seller_id || category.value !== filters.category_id) {
+    set({ seller_id: seller.value, category_id: category.value, page: 1 })
+  }
   const filtered = !!filters.category_id || !!filters.seller_id
   const { data, error, isPending, isError, refetch } = useQuery({
     queryKey: ['cartPage', filters],
@@ -101,7 +110,7 @@ function CartList({ cart }: { cart: Schema['CartSummary'] }) {
           }
         >
           <option value="">Все магазины</option>
-          {choices(cart.items, 'seller')}
+          {seller.options}
         </select>
         <select
           aria-label="Категория"
@@ -112,7 +121,7 @@ function CartList({ cart }: { cart: Schema['CartSummary'] }) {
           }
         >
           <option value="">Все категории</option>
-          {choices(cart.items, 'category')}
+          {category.options}
         </select>
         {filtered && (
           <Button variant="ghost" onClick={() => set({ page: 1 })}>
