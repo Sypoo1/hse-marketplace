@@ -18,7 +18,15 @@ def get_settings(request: Request) -> Settings:
 
 
 Config = Annotated[Settings, Depends(get_settings)]
-Bearer = Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))]
+bearer_scheme = HTTPBearer(
+    auto_error=False,
+    bearerFormat="JWT",
+    description=(
+        "Вставьте значение `access_token` из ответа `POST /api/v1/auth/login` "
+        "без кавычек и префикса `Bearer`. Swagger UI добавит его сам."
+    ),
+)
+Bearer = Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)]
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.api.openapi import problem
 from app.api.v1 import (
     auth,
     cart,
@@ -13,11 +14,10 @@ from app.api.v1 import (
 )
 from app.api.v1.admin import moderation, purchases, sellers
 from app.api.v1.seller import products, sales
-from app.schemas.errors import ApiProblem
 
 router = APIRouter(
     prefix="/api/v1",
-    responses={"4XX": {"model": ApiProblem, "description": "Ошибка запроса или доступа"}},
+    responses={"4XX": problem("Другие ошибки запроса или доступа")},
 )
 router.include_router(auth.router)
 router.include_router(recommendations.router)

@@ -9,6 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette.concurrency import run_in_threadpool
 
+from app.api.openapi import DESCRIPTION
 from app.api.v1.router import router
 from app.core.config import ROOT, Settings
 from app.core.errors import conflict, invalid_input
@@ -35,7 +36,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await app.state.redis.aclose()
             await engine.dispose()
 
-    app = FastAPI(title="HSE Marketplace", version="1.0", lifespan=lifespan)
+    app = FastAPI(
+        title="HSE Marketplace",
+        version="1.0",
+        description=DESCRIPTION,
+        swagger_ui_parameters={"filter": True, "displayRequestDuration": True},
+        lifespan=lifespan,
+    )
     app.add_middleware(ApiMetadata, prefix=router.prefix)
     app.include_router(router)
     app.mount("/media/demo", StaticFiles(directory=ROOT / "app" / "demo"), name="demo")
@@ -48,9 +55,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_exception_handler(RequestValidationError, invalid_input)
     app.add_exception_handler(IntegrityError, conflict)
 
-    @app.get("/api/v1/health", tags=["Сервис"])
+    @app.get("/api/v1/health", tags=["Сервис"], summary="Проверить состояние API")
     async def health(db: DB) -> dict[str, str]:
-        """Проверить доступность API и обязательного хранилища."""
+        """Если API подключился к PostgreSQL, он вернёт `{"status":"ok"}`."""
         await db.execute(text("SELECT 1"))
         return {"status": "ok"}
 

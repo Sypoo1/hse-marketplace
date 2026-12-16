@@ -10,7 +10,13 @@ from app.core.config import Settings
 from app.schemas.auth import AccessToken, Tokens
 
 COOKIE_PATH = "/api/v1/auth/browser/refresh"
-Tab = Annotated[UUID | None, Header(alias="X-Polka-Tab")]
+Tab = Annotated[
+    UUID | None,
+    Header(
+        alias="X-Polka-Tab",
+        description="Чтобы удалить cookie, укажите UUID, с которым вошли на витрину.",
+    ),
+]
 
 
 @dataclass(frozen=True)
@@ -42,7 +48,14 @@ class BrowserSession:
 
 
 async def browser_cookie(
-    request: Request, response: Response, tab: Annotated[UUID, Header(alias="X-Polka-Tab")]
+    request: Request,
+    response: Response,
+    tab: Annotated[
+        UUID,
+        Header(
+            alias="X-Polka-Tab", description="Один и тот же UUID для входа и обновления сеанса."
+        ),
+    ],
 ) -> BrowserSession:
     # Имя заголовка сохранено для клиентов API v1. Теперь вкладки передают общую метку.
     origin = request.headers.get("origin")

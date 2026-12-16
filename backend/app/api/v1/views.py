@@ -4,6 +4,7 @@ from fastapi import APIRouter
 from sqlalchemy import select
 
 from app.api.dependencies.auth import Current
+from app.api.openapi import AUTH_REQUIRED
 from app.db.session import DB
 from app.models.catalog import Product
 from app.models.views import ProductView
@@ -20,7 +21,7 @@ class Viewed(Output):
     viewed_at: datetime
 
 
-@router.get("/users/me/views")
+@router.get("/users/me/views", summary="Посмотреть историю просмотров", responses=AUTH_REQUIRED)
 async def history(account: Current, db: DB) -> list[Viewed]:
     rows = await db.execute(
         select(Product, ProductView)

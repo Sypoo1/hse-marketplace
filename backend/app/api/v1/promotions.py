@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.api.dependencies.auth import Admin
+from app.api.openapi import ADMIN_REQUIRED, INVALID_INPUT, problem
 from app.db.session import DB
 from app.models.catalog import Product
 from app.models.promotions import Promotion
@@ -25,8 +26,9 @@ class Banner(Output):
     product: ProductOut
 
 
-@router.get("/promotions")
+@router.get("/promotions", summary="Получить баннер витрины")
 async def promotions(db: DB) -> list[Banner]:
+    """Если баннер выключен или товара нет в продаже, список пуст."""
     row = (
         await db.execute(
             select(Promotion.title, Product)
@@ -39,7 +41,9 @@ async def promotions(db: DB) -> list[Banner]:
     return [Banner(title=row[0], product=ProductOut.model_validate(row[1]))]
 
 
-@router.get("/admin/promotions/banner")
+@router.get(
+    "/admin/promotions/banner", summary="Посмотреть настройки баннера", responses=ADMIN_REQUIRED
+)
 async def settings(admin: Admin, db: DB) -> BannerSettings | None:
     banner = await db.get(Promotion, 1)
     if banner is None:
@@ -47,7 +51,16 @@ async def settings(admin: Admin, db: DB) -> BannerSettings | None:
     return BannerSettings.model_validate(banner, from_attributes=True)
 
 
-@router.put("/admin/promotions/banner")
+@router.put(
+    "/admin/promotions/banner",
+    summary="Настроить баннер",
+    responses={
+        **ADMIN_REQUIRED,
+        **INVALID_INPUT,
+        404: problem("Товар не найден"),
+        409: problem("Для активного баннера выберите товар в продаже"),
+    },
+)
 async def set_banner(data: BannerSettings, admin: Admin, db: DB) -> BannerSettings:
     product = await db.get(Product, data.product_id)
     if product is None or product.is_deleted:

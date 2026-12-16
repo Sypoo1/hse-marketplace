@@ -10,10 +10,15 @@ from app.schemas.pickup import PickupOut
 
 class Checkout(Input):
     recipient: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)
+        str,
+        StringConstraints(strip_whitespace=True, min_length=2, max_length=120),
+        Field(examples=["Тестовый покупатель"]),
     ]
     pickup_point_id: BodyId
-    cart_version: str = Field(pattern=r"^[a-f0-9]{64}$")
+    cart_version: str = Field(
+        pattern=r"^[a-f0-9]{64}$",
+        description="Замените пример значением cart_version из GET /api/v1/cart.",
+    )
 
 
 class OrderLine(Output):

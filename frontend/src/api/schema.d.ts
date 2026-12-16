@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** All Orders */
+        /** Посмотреть все заказы площадки */
         get: operations["all_orders_api_v1_admin_orders_get"];
         put?: never;
         post?: never;
@@ -30,7 +30,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Add Point */
+        /** Добавить пункт выдачи */
         post: operations["add_point_api_v1_admin_pickup_points_post"];
         delete?: never;
         options?: never;
@@ -45,7 +45,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Products */
+        /** Просмотреть товары всех магазинов */
         get: operations["products_api_v1_admin_products_get"];
         put?: never;
         post?: never;
@@ -69,8 +69,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Visibility
-         * @description Скрытие администратором независимо от публикации продавцом.
+         * Скрыть товар или снять ограничение
+         * @description После снятия ограничения товар появится на витрине, если продавец его опубликовал.
          */
         patch: operations["visibility_api_v1_admin_products__product_id__patch"];
         trace?: never;
@@ -82,9 +82,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Settings */
+        /** Посмотреть настройки баннера */
         get: operations["settings_api_v1_admin_promotions_banner_get"];
-        /** Set Banner */
+        /** Настроить баннер */
         put: operations["set_banner_api_v1_admin_promotions_banner_put"];
         post?: never;
         delete?: never;
@@ -100,11 +100,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Sellers */
+        /** Получить список магазинов */
         get: operations["list_sellers_api_v1_admin_sellers_get"];
         put?: never;
         /**
-         * Add Seller
+         * Подключить магазин
          * @description Назначить владельцем магазина зарегистрированного покупателя.
          */
         post: operations["add_seller_api_v1_admin_sellers_post"];
@@ -124,8 +124,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Browser Login
-         * @description Войти в браузере. Токен обновления сохраняется в HttpOnly cookie.
+         * Войти на витрину
+         * @description Витрина получает `access_token` в ответе, а токен обновления — в HttpOnly cookie.
+         *     Для входа в Swagger UI удобнее использовать `POST /api/v1/auth/login`.
          */
         post: operations["browser_login_api_v1_auth_browser_login_post"];
         delete?: never;
@@ -144,8 +145,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Browser Refresh
-         * @description Обновить общую сессию браузера и выдать токен доступа странице.
+         * Обновить сеанс витрины
+         * @description Браузер отправит cookie сам. Укажите тот же `X-Polka-Tab`, что и при входе на витрину.
          */
         post: operations["browser_refresh_api_v1_auth_browser_refresh_post"];
         delete?: never;
@@ -164,8 +165,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Change Password
-         * @description Сменить пароль и завершить все сеансы пользователя.
+         * Сменить пароль и завершить все сеансы
+         * @description После смены пароля войдите заново на всех устройствах.
          */
         post: operations["change_password_api_v1_auth_change_password_post"];
         delete?: never;
@@ -184,8 +185,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Login
-         * @description Вход для API-клиентов. Интерфейс магазина использует /auth/browser/login.
+         * Войти через Swagger UI или API
+         * @description Скопируйте `access_token` в **Authorize** без кавычек и префикса `Bearer`.
+         *     Сохраните `refresh_token` для однократного обмена через `POST /api/v1/auth/refresh`.
          */
         post: operations["login_api_v1_auth_login_post"];
         delete?: never;
@@ -203,7 +205,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Logout */
+        /**
+         * Завершить текущий сеанс
+         * @description После ответа `204` удалите токен из Swagger UI через **Authorize** → **Logout**.
+         */
         post: operations["logout_api_v1_auth_logout_post"];
         delete?: never;
         options?: never;
@@ -221,8 +226,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Refresh
-         * @description Обменять одноразовый токен на новую пару токенов.
+         * Обновить пару токенов
+         * @description Передайте последний `refresh_token`. После обмена он перестанет действовать.
+         *     В Swagger UI нажмите **Authorize** → **Logout** и укажите новый `access_token`.
          */
         post: operations["refresh_api_v1_auth_refresh_post"];
         delete?: never;
@@ -241,8 +247,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Register
-         * @description Создать аккаунт покупателя.
+         * Создать аккаунт покупателя
+         * @description После регистрации войдите через `POST /api/v1/auth/login`, чтобы получить токены.
          */
         post: operations["register_api_v1_auth_register_post"];
         delete?: never;
@@ -259,8 +265,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Checkout Preview
-         * @description Все позиции и итог для подтверждения заказа независимо от фильтров.
+         * Проверить корзину перед оформлением заказа
+         * @description Проверьте все позиции и сумму в копейках. Если `checkout_ready` равно `true`,
+         *     скопируйте `cart_version` в запрос `POST /api/v1/orders`.
          */
         get: operations["checkout_preview_api_v1_cart_get"];
         put?: never;
@@ -278,11 +285,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Items */
+        /** Отфильтровать позиции корзины */
         get: operations["list_items_api_v1_cart_items_get"];
         put?: never;
         /**
-         * Add Item
+         * Добавить товар
          * @description Повторное добавление увеличивает количество.
          */
         post: operations["add_item_api_v1_cart_items_post"];
@@ -302,11 +309,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Remove Item */
+        /** Убрать товар */
         delete: operations["remove_item_api_v1_cart_items__product_id__delete"];
         options?: never;
         head?: never;
-        /** Edit Item */
+        /** Задать количество */
         patch: operations["edit_item_api_v1_cart_items__product_id__patch"];
         trace?: never;
     };
@@ -317,7 +324,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Categories */
+        /** Получить список категорий */
         get: operations["categories_api_v1_categories_get"];
         put?: never;
         post?: never;
@@ -335,8 +342,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Health
-         * @description Проверить доступность API и обязательного хранилища.
+         * Проверить состояние API
+         * @description Если API подключился к PostgreSQL, он вернёт `{"status":"ok"}`.
          */
         get: operations["health_api_v1_health_get"];
         put?: never;
@@ -354,12 +361,22 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** History */
+        /** Получить список своих заказов */
         get: operations["history_api_v1_orders_get"];
         put?: never;
         /**
-         * Checkout
-         * @description Оплатить всю корзину. Для повтора запроса используйте прежний Idempotency-Key.
+         * Оформить и оплатить всю корзину
+         * @description Оплата учебная. Заказ включает товары всех магазинов в корзине.
+         *
+         *     1. Добавьте товар через `POST /api/v1/cart/items`.
+         *     2. Проверьте сумму в `GET /api/v1/cart`. Если `checkout_ready` равно `true`,
+         *        замените пример `cart_version` значением из ответа.
+         *     3. Укажите имя получателя в `recipient` и номер пункта выдачи из
+         *        `GET /api/v1/pickup-points` в `pickup_point_id`. Введите UUID в `Idempotency-Key`.
+         *
+         *     Если ответ потерялся, повторите запрос с тем же ключом и теми же данными.
+         *     Если заказ уже создан, вы получите его повторно. При ошибке `409` с полем
+         *     `detail.cart` проверьте новую корзину и подтвердите сумму заново.
          */
         post: operations["checkout_api_v1_orders_post"];
         delete?: never;
@@ -375,7 +392,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Detail */
+        /** Посмотреть заказ и статусы по магазинам */
         get: operations["detail_api_v1_orders__order_id__get"];
         put?: never;
         post?: never;
@@ -393,8 +410,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Order Events
-         * @description Обновления SSE для покупателя. После sync или changed запросите заказ заново.
+         * Подписаться на изменения заказа (SSE)
+         * @description Swagger UI покажет события после закрытия потока, обычно через 45 секунд.
+         *     После `sync` или `changed` запросите актуальные статусы через
+         *     `GET /api/v1/orders/{order_id}`. Для продолжения подписки подключитесь заново.
          */
         get: operations["order_events_api_v1_orders__order_id__events_get"];
         put?: never;
@@ -412,7 +431,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pickup Points */
+        /** Получить список пунктов выдачи */
         get: operations["pickup_points_api_v1_pickup_points_get"];
         put?: never;
         post?: never;
@@ -429,7 +448,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Products */
+        /**
+         * Найти товары на витрине
+         * @description Поиск `q` учитывает название и описание. Указывайте цены в копейках.
+         */
         get: operations["products_api_v1_products_get"];
         put?: never;
         post?: never;
@@ -447,8 +469,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Detail
-         * @description Открыть товар и отметить просмотр в истории вошедшего покупателя.
+         * Открыть карточку товара (вход необязателен)
+         * @description После входа просмотр попадёт в историю `GET /api/v1/users/me/views`.
          */
         get: operations["detail_api_v1_products__product_id__get"];
         put?: never;
@@ -466,10 +488,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Reviews */
+        /**
+         * Посмотреть отзывы (вход необязателен)
+         * @description После входа `eligible` показывает, можно ли оценить товар.
+         *     Если вы уже оставили отзыв, в `my_review_id` будет его номер.
+         */
         get: operations["list_reviews_api_v1_products__product_id__reviews_get"];
         put?: never;
-        /** Write Review */
+        /** Оставить отзыв после получения товара */
         post: operations["write_review_api_v1_products__product_id__reviews_post"];
         delete?: never;
         options?: never;
@@ -490,7 +516,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Edit Review */
+        /** Изменить свой отзыв */
         patch: operations["edit_review_api_v1_products__product_id__reviews_me_patch"];
         trace?: never;
     };
@@ -501,7 +527,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Promotions */
+        /**
+         * Получить баннер витрины
+         * @description Если баннер выключен или товара нет в продаже, список пуст.
+         */
         get: operations["promotions_api_v1_promotions_get"];
         put?: never;
         post?: never;
@@ -519,8 +548,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Recommendations
-         * @description Доступные товары с учётом интересов или популярности для нового посетителя.
+         * Получить рекомендации (вход необязателен)
+         * @description Гости видят популярные товары. После входа подборка учитывает историю просмотров.
          */
         get: operations["recommendations_api_v1_recommendations_get"];
         put?: never;
@@ -538,7 +567,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Sales */
+        /** Посмотреть заказы своего магазина */
         get: operations["sales_api_v1_seller_orders_get"];
         put?: never;
         post?: never;
@@ -562,8 +591,9 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Update Status
-         * @description Изменить статус своей поставки и оповестить покупателя после commit.
+         * Изменить статус своей части заказа
+         * @description Для `part_id` возьмите `part.id` из `GET /api/v1/seller/orders`.
+         *     Меняйте статус по порядку от `new` к `ready`, затем к `received`.
          */
         patch: operations["update_status_api_v1_seller_orders__part_id__patch"];
         trace?: never;
@@ -575,10 +605,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Products */
+        /** Получить список своих товаров */
         get: operations["list_products_api_v1_seller_products_get"];
         put?: never;
-        /** Add Product */
+        /**
+         * Создать карточку товара
+         * @description Укажите цену в копейках и категорию из `GET /api/v1/categories`.
+         *     Чтобы сразу опубликовать товар, задайте `is_published` равным `true`.
+         */
         post: operations["add_product_api_v1_seller_products_post"];
         delete?: never;
         options?: never;
@@ -593,15 +627,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Product */
+        /** Посмотреть свой товар */
         get: operations["get_product_api_v1_seller_products__product_id__get"];
         put?: never;
         post?: never;
-        /** Remove Product */
+        /** Удалить свой товар */
         delete: operations["remove_product_api_v1_seller_products__product_id__delete"];
         options?: never;
         head?: never;
-        /** Edit Product */
+        /** Изменить свой товар */
         patch: operations["edit_product_api_v1_seller_products__product_id__patch"];
         trace?: never;
     };
@@ -614,8 +648,9 @@ export interface paths {
         };
         get?: never;
         /**
-         * Upload Photo
-         * @description Загрузить снимок JPEG, PNG или WebP размером до 5 МБ.
+         * Загрузить фотографию товара
+         * @description Выберите файл JPEG, PNG или WebP до 5 МБ и 16 мегапикселей.
+         *     Новая фотография заменит предыдущую.
          */
         put: operations["upload_photo_api_v1_seller_products__product_id__image_put"];
         post?: never;
@@ -632,7 +667,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Me */
+        /**
+         * Посмотреть свой профиль и права
+         * @description У продавца в `seller` указан магазин. У администратора `is_admin` равно `true`.
+         */
         get: operations["me_api_v1_users_me_get"];
         put?: never;
         post?: never;
@@ -649,7 +687,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** History */
+        /** Посмотреть историю просмотров */
         get: operations["history_api_v1_users_me_views_get"];
         put?: never;
         post?: never;
@@ -784,11 +822,17 @@ export interface components {
         };
         /** Checkout */
         Checkout: {
-            /** Cart Version */
+            /**
+             * Cart Version
+             * @description Замените пример значением cart_version из GET /api/v1/cart.
+             */
             cart_version: string;
             /** Pickup Point Id */
             pickup_point_id: number;
-            /** Recipient */
+            /**
+             * Recipient
+             * @example Тестовый покупатель
+             */
             recipient: string;
         };
         /** CheckoutConflict */
@@ -798,7 +842,10 @@ export interface components {
         };
         /** Credentials */
         Credentials: {
-            /** Login */
+            /**
+             * Login
+             * @example example_user
+             */
             login: string;
             /**
              * Password
@@ -1008,7 +1055,10 @@ export interface components {
             first_name: string;
             /** Last Name */
             last_name: string;
-            /** Login */
+            /**
+             * Login
+             * @example example_user
+             */
             login: string;
             /**
              * Password
@@ -1069,7 +1119,10 @@ export interface components {
         };
         /** SellerCreate */
         SellerCreate: {
-            /** Login */
+            /**
+             * Login
+             * @example example_user
+             */
             login: string;
             /** Name */
             name: string;
@@ -1135,7 +1188,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1153,6 +1206,30 @@ export interface operations {
                     "application/json": components["schemas"]["OrderOut"][];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права администратора */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     add_point_api_v1_admin_pickup_points_post: {
@@ -1168,7 +1245,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1184,6 +1261,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PickupOut"];
+                };
+            };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права администратора */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Пункт с таким названием и адресом уже существует */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
                 };
             };
         };
@@ -1208,7 +1327,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1224,6 +1343,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_ManagedProduct_"];
+                };
+            };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права администратора */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
                 };
             };
         };
@@ -1243,7 +1395,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1261,6 +1413,48 @@ export interface operations {
                     "application/json": components["schemas"]["ManagedProduct"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права администратора */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Товар не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     settings_api_v1_admin_promotions_banner_get: {
@@ -1272,7 +1466,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1290,6 +1484,30 @@ export interface operations {
                     "application/json": components["schemas"]["BannerSettings"] | null;
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права администратора */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     set_banner_api_v1_admin_promotions_banner_put: {
@@ -1305,7 +1523,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1323,6 +1541,57 @@ export interface operations {
                     "application/json": components["schemas"]["BannerSettings"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права администратора */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Товар не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Для активного баннера выберите товар в продаже */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     list_sellers_api_v1_admin_sellers_get: {
@@ -1334,7 +1603,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1352,6 +1621,30 @@ export interface operations {
                     "application/json": components["schemas"]["SellerOut"][];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права администратора */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     add_seller_api_v1_admin_sellers_post: {
@@ -1367,7 +1660,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1385,12 +1678,64 @@ export interface operations {
                     "application/json": components["schemas"]["SellerOut"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права администратора */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нет пользователя с таким логином */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Название занято или у пользователя уже есть магазин */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     browser_login_api_v1_auth_browser_login_post: {
         parameters: {
             query?: never;
             header: {
+                /** @description Один и тот же UUID для входа и обновления сеанса. */
                 "X-Polka-Tab": string;
             };
             path?: never;
@@ -1402,7 +1747,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1418,6 +1763,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccessToken"];
+                };
+            };
+            /** @description Проверьте логин и пароль */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Неверный логин или пароль"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Адрес страницы в Origin не совпадает с адресом API */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Исправьте поля из списка `fields` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Проверьте введённые данные",
+                     *       "fields": [
+                     *         "login",
+                     *         "password"
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Слишком много попыток входа. Повторите через указанное число секунд */
+            429: {
+                headers: {
+                    /** @description Сколько секунд ждать до следующей попытки */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Вход временно недоступен. Повторите позже */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
                 };
             };
         };
@@ -1426,6 +1832,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description Один и тот же UUID для входа и обновления сеанса. */
                 "X-Polka-Tab": string;
             };
             path?: never;
@@ -1433,7 +1840,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1451,12 +1858,46 @@ export interface operations {
                     "application/json": components["schemas"]["AccessToken"];
                 };
             };
+            /** @description Токен обновления отсутствует, недействителен или уже использован */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Адрес страницы в Origin не совпадает с адресом API */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     change_password_api_v1_auth_change_password_post: {
         parameters: {
             query?: never;
             header?: {
+                /** @description Чтобы удалить cookie, укажите UUID, с которым вошли на витрину. */
                 "X-Polka-Tab"?: string | null;
             };
             path?: never;
@@ -1468,7 +1909,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1483,6 +1924,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Текущий пароль неверен */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
             };
         };
     };
@@ -1499,7 +1973,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1517,12 +1991,65 @@ export interface operations {
                     "application/json": components["schemas"]["Tokens"];
                 };
             };
+            /** @description Проверьте логин и пароль */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Неверный логин или пароль"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Исправьте поля из списка `fields` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Проверьте введённые данные",
+                     *       "fields": [
+                     *         "login",
+                     *         "password"
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Слишком много попыток входа. Повторите через указанное число секунд */
+            429: {
+                headers: {
+                    /** @description Сколько секунд ждать до следующей попытки */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Вход временно недоступен. Повторите позже */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     logout_api_v1_auth_logout_post: {
         parameters: {
             query?: never;
             header?: {
+                /** @description Чтобы удалить cookie, укажите UUID, с которым вошли на витрину. */
                 "X-Polka-Tab"?: string | null;
             };
             path?: never;
@@ -1530,7 +2057,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1545,6 +2072,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
             };
         };
     };
@@ -1561,7 +2112,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1577,6 +2128,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Tokens"];
+                };
+            };
+            /** @description Токен обновления отсутствует, недействителен или уже использован */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
                 };
             };
         };
@@ -1594,7 +2169,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1612,6 +2187,24 @@ export interface operations {
                     "application/json": components["schemas"]["Profile"];
                 };
             };
+            /** @description Этот логин уже занят */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     checkout_preview_api_v1_cart_get: {
@@ -1623,7 +2216,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1639,6 +2232,21 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CartSummary"];
+                };
+            };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
                 };
             };
         };
@@ -1657,7 +2265,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1675,6 +2283,30 @@ export interface operations {
                     "application/json": components["schemas"]["CartPage"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     add_item_api_v1_cart_items_post: {
@@ -1690,7 +2322,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1708,6 +2340,48 @@ export interface operations {
                     "application/json": components["schemas"]["CartSummary"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Товар или позиция корзины не найдены */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Количество превышает остаток или лимит в 99 штук */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     remove_item_api_v1_cart_items__product_id__delete: {
@@ -1721,7 +2395,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1736,6 +2410,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
             };
         };
     };
@@ -1754,7 +2452,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1772,6 +2470,48 @@ export interface operations {
                     "application/json": components["schemas"]["CartSummary"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Товар или позиция корзины не найдены */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Количество превышает остаток или лимит в 99 штук */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     categories_api_v1_categories_get: {
@@ -1783,7 +2523,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1834,7 +2574,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1852,12 +2592,28 @@ export interface operations {
                     "application/json": components["schemas"]["OrderOut"][];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     checkout_api_v1_orders_post: {
         parameters: {
             query?: never;
             header: {
+                /** @description Для новой покупки создайте UUID. В папке проекта можно выполнить `docker-compose -f compose.yaml exec api python -m uuid`. При повторе запроса сохраните ключ. */
                 "idempotency-key": string;
             };
             path?: never;
@@ -1869,7 +2625,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1887,13 +2643,37 @@ export interface operations {
                     "application/json": components["schemas"]["OrderOut"];
                 };
             };
-            /** @description Изменилась корзина или повторно использован ключ с другими данными */
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Корзина не готова, изменилась или ключ уже занят другой покупкой */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["CheckoutConflict"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
                 };
             };
         };
@@ -1909,7 +2689,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1927,6 +2707,39 @@ export interface operations {
                     "application/json": components["schemas"]["OrderOut"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Заказ не найден у этого покупателя */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     order_events_api_v1_orders__order_id__events_get: {
@@ -1940,7 +2753,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -1958,6 +2771,39 @@ export interface operations {
                     "text/event-stream": unknown;
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Заказ не найден у этого покупателя */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     pickup_points_api_v1_pickup_points_get: {
@@ -1969,7 +2815,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2009,7 +2855,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2027,6 +2873,15 @@ export interface operations {
                     "application/json": components["schemas"]["Page_ProductOut_"];
                 };
             };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     detail_api_v1_products__product_id__get: {
@@ -2040,7 +2895,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2058,6 +2913,39 @@ export interface operations {
                     "application/json": components["schemas"]["ProductOut"];
                 };
             };
+            /** @description Переданный токен недействителен или устарел */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Товар недоступен на витрине */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     list_reviews_api_v1_products__product_id__reviews_get: {
@@ -2071,7 +2959,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2087,6 +2975,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Reviews"];
+                };
+            };
+            /** @description Переданный токен недействителен или устарел */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Товар недоступен на витрине */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
                 };
             };
         };
@@ -2106,7 +3027,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2122,6 +3043,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewOut"];
+                };
+            };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Оценить можно только полученный товар другого продавца */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Товар недоступен на витрине */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Вы уже оставили отзыв. Измените его через PATCH */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
                 };
             };
         };
@@ -2141,7 +3113,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2159,6 +3131,48 @@ export interface operations {
                     "application/json": components["schemas"]["ReviewOut"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Оценить можно только полученный товар другого продавца */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Товар недоступен или вы ещё не оставляли отзыв */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     promotions_api_v1_promotions_get: {
@@ -2170,7 +3184,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2201,7 +3215,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2219,6 +3233,30 @@ export interface operations {
                     "application/json": components["schemas"]["ProductOut"][];
                 };
             };
+            /** @description Переданный токен недействителен или устарел */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     sales_api_v1_seller_orders_get: {
@@ -2230,7 +3268,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2246,6 +3284,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SaleOut"][];
+                };
+            };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права продавца */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
                 };
             };
         };
@@ -2265,7 +3327,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2281,6 +3343,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PartOut"];
+                };
+            };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права продавца */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Часть заказа не найдена в вашем магазине */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нельзя пропустить этап или вернуться к предыдущему статусу */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
                 };
             };
         };
@@ -2305,7 +3418,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2323,6 +3436,39 @@ export interface operations {
                     "application/json": components["schemas"]["Page_ManagedProduct_"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права продавца */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     add_product_api_v1_seller_products_post: {
@@ -2338,7 +3484,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2356,6 +3502,39 @@ export interface operations {
                     "application/json": components["schemas"]["ManagedProduct"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права продавца */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     get_product_api_v1_seller_products__product_id__get: {
@@ -2369,7 +3548,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2387,6 +3566,48 @@ export interface operations {
                     "application/json": components["schemas"]["ManagedProduct"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права продавца */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Товар не найден в вашем магазине */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     remove_product_api_v1_seller_products__product_id__delete: {
@@ -2400,7 +3621,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2415,6 +3636,48 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права продавца */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Товар не найден в вашем магазине */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
             };
         };
     };
@@ -2433,7 +3696,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2449,6 +3712,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ManagedProduct"];
+                };
+            };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права продавца */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Товар не найден в вашем магазине */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
                 };
             };
         };
@@ -2468,7 +3773,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2486,6 +3791,75 @@ export interface operations {
                     "application/json": components["schemas"]["ManagedProduct"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Нужны права продавца */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Товар не найден в вашем магазине */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Не удалось обновить карточку товара */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Файл больше 5 МБ */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Проверьте параметры и тело запроса */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Не удалось сохранить фотографию. Повторите позже */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     me_api_v1_users_me_get: {
@@ -2497,7 +3871,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2515,6 +3889,21 @@ export interface operations {
                     "application/json": components["schemas"]["Profile"];
                 };
             };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
+                };
+            };
         };
     };
     history_api_v1_users_me_views_get: {
@@ -2526,7 +3915,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ошибка запроса или доступа */
+            /** @description Другие ошибки запроса или доступа */
             "4XX": {
                 headers: {
                     [name: string]: unknown;
@@ -2542,6 +3931,21 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Viewed"][];
+                };
+            };
+            /** @description Войдите в аккаунт или обновите токен доступа */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: "Bearer";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": "Войдите в аккаунт заново"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiProblem"];
                 };
             };
         };

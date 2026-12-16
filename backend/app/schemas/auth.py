@@ -13,6 +13,7 @@ Login = Annotated[
         pattern=r"^[a-zA-Z0-9._-]+$",
         to_lower=True,
     ),
+    Field(examples=["example_user"]),
 ]
 Password = Annotated[SecretStr, Field(min_length=8, max_length=128)]
 PersonName = Annotated[

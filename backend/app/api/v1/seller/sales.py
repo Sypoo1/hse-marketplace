@@ -5,6 +5,7 @@ from sqlalchemy import select
 
 from app.api.dependencies.auth import Shop
 from app.api.dependencies.cache import Store
+from app.api.openapi import INVALID_INPUT, SELLER_REQUIRED, problem
 from app.db.session import DB
 from app.models.cart import PickupPoint
 from app.models.orders import Order, SellerOrder
@@ -13,11 +14,11 @@ from app.schemas.orders import PartOut, SaleOut, StatusUpdate
 from app.schemas.pickup import PickupOut
 from app.services.events import notify_order
 
-router = APIRouter(prefix="/seller/orders", tags=["Продажи"])
+router = APIRouter(prefix="/seller/orders", tags=["Продажи"], responses=SELLER_REQUIRED)
 NEXT_STATUS = {"new": "ready", "ready": "received"}
 
 
-@router.get("")
+@router.get("", summary="Посмотреть заказы своего магазина")
 async def sales(shop: Shop, db: DB) -> list[SaleOut]:
     # Не загружаем соседние части заказа и сведения об их суммах.
     rows = await db.execute(
@@ -49,14 +50,24 @@ async def lock_shop_part(part_id: Id, shop: Shop, db: DB) -> SellerOrder:
     return part
 
 
-@router.patch("/{part_id}")
+@router.patch(
+    "/{part_id}",
+    summary="Изменить статус своей части заказа",
+    responses={
+        **INVALID_INPUT,
+        404: problem("Часть заказа не найдена в вашем магазине"),
+        409: problem("Нельзя пропустить этап или вернуться к предыдущему статусу"),
+    },
+)
 async def update_status(
     part: Annotated[SellerOrder, Depends(lock_shop_part)],
     data: StatusUpdate,
     db: DB,
     cache: Store,
 ) -> PartOut:
-    """Изменить статус своей поставки и оповестить покупателя после commit."""
+    """Для `part_id` возьмите `part.id` из `GET /api/v1/seller/orders`.
+    Меняйте статус по порядку от `new` к `ready`, затем к `received`.
+    """
     if NEXT_STATUS.get(part.status) != data.status:
         raise HTTPException(409, "Нельзя пропустить этап или вернуть заказ назад")
     part.status = data.status
