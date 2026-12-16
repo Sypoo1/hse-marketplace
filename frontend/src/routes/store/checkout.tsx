@@ -103,11 +103,13 @@ function Payment({ user, cart, cartReady }: PaymentProps) {
     async onError(error, _, revision) {
       if (error instanceof ApiError && error.status === 409) {
         key.current = null
+        if (error.cart) notifyCartChange()
         await syncCart(error.cart, revision)
       }
     },
   })
-  const cartConflict = payment.error instanceof ApiError && !!payment.error.cart
+  const cartConflict =
+    payment.error instanceof ApiError && payment.error.status === 409 && !!payment.error.cart
   const busy = !cartReady || payment.isPending
   const canPay = validPoint && cart.checkout_ready && !changed && !busy
   return (
@@ -144,7 +146,7 @@ function Payment({ user, cart, cartReady }: PaymentProps) {
           <Contents lines={cart.items} />
         </div>
         <div className="grid min-w-0 gap-4 lg:sticky lg:top-28">
-          {!(changed && cartConflict) && <Failure error={payment.error} />}
+          {!cartConflict && <Failure error={payment.error} />}
           <Summary cart={cart}>
             {changed && (
               <div

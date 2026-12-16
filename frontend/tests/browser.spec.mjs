@@ -274,3 +274,78 @@ test('Корзина сбрасывает только исчезнувший ф
   await button(page, 'Удалить из корзины').click()
   await expect(page.getByText('Корзина пока пуста')).toBeVisible()
 })
+
+async function setKeyboardPrice(seller, price) {
+  await button(seller, 'Изменить').click()
+  const form = seller.getByRole('dialog')
+  await form.getByLabel('Цена, ₽').fill(String(price))
+  await button(form, 'Сохранить товар').click()
+  await expect(form).toBeHidden()
+}
+
+test('Обе вкладки видят новую цену, возврат исходной корзины снимает предупреждение', async ({
+  browser,
+  page,
+  context,
+}) => {
+  await signIn(page, 'buyer')
+  await addToCart(page, 14)
+  const other = await context.newPage()
+  const pay = (tab) => tab.getByRole('button', { name: /^Оплатить/ })
+  for (const tab of [page, other]) {
+    await tab.goto('/checkout')
+    await tab.getByRole('radio', { name: /На Ордынке/ }).check()
+    await expect(pay(tab)).toHaveText('Оплатить 3 000 ₽')
+    await expect(pay(tab)).toBeEnabled()
+  }
+  const seller = await browser.newPage({ baseURL })
+  try {
+    await signIn(seller, 'tech')
+    await seller.goto('/seller')
+    await seller.getByRole('searchbox').fill('Клавиатура Apple Wireless')
+    await button(seller, 'Поиск в кабинете').click()
+    await expect(seller.locator('main article h3')).toHaveText(['Клавиатура Apple Wireless'])
+    await setKeyboardPrice(seller, 3300)
+    try {
+      const order = page.waitForResponse('**/api/v1/orders')
+      await pay(page).click()
+      expect((await order).status()).toBe(409)
+      for (const tab of [page, other]) {
+        await expect(pay(tab)).toHaveText('Оплатить 3 300 ₽')
+        await expect(pay(tab)).toBeDisabled()
+        await expect(button(tab, 'Всё верно')).toBeVisible()
+      }
+    } finally {
+      await setKeyboardPrice(seller, 3000)
+    }
+  } finally {
+    await seller.close()
+  }
+
+  await other.goto('/cart')
+  await button(other, 'Увеличить количество').click()
+  await expect(pay(page)).toHaveText('Оплатить 6 000 ₽')
+  await button(other, 'Уменьшить количество').click()
+  await expect(pay(page)).toHaveText('Оплатить 3 000 ₽')
+  await expect(pay(page)).toBeEnabled()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await button(other, 'Удалить из корзины').click()
+  await expect(page.getByText('Корзина пока пуста')).toBeVisible()
+})
+
+test('Конфликт ключа оплаты остаётся видимым и не требует подтверждать корзину', async ({
+  page,
+}) => {
+  await signIn(page, 'buyer')
+  await addToCart(page, 14)
+  await page.goto('/checkout')
+  await page.getByRole('radio', { name: /На Ордынке/ }).check()
+  const detail = 'Этим ключом уже оформлена другая покупка'
+  await page.route('**/api/v1/orders', (route) => route.fulfill({ status: 409, json: { detail } }))
+  await page.getByRole('button', { name: /^Оплатить/ }).click()
+  await expect(page.getByRole('alert')).toHaveText(detail)
+  await expect(button(page, 'Всё верно')).toHaveCount(0)
+  await page.getByRole('link', { name: 'В корзину', exact: true }).click()
+  await button(page, 'Удалить из корзины').click()
+  await expect(page.getByText('Корзина пока пуста')).toBeVisible()
+})
