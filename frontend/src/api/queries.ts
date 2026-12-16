@@ -27,8 +27,14 @@ export function useCategories() {
   })
 }
 
-export function usePickup() {
-  return useQuery({ queryKey: ['pickup'], queryFn: () => read(api.GET('/api/v1/pickup-points')) })
+export function usePickup({ autoRefresh = false } = {}) {
+  return useQuery({
+    queryKey: ['pickup'],
+    queryFn: () => read(api.GET('/api/v1/pickup-points')),
+    staleTime: 0,
+    // Следим за новыми пунктами, только пока покупатель выбирает адрес.
+    refetchInterval: autoRefresh ? 10_000 : false,
+  })
 }
 
 export function useCart() {

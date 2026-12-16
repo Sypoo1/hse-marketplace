@@ -15,7 +15,7 @@ export function usePointId() {
 }
 
 export function PickupSelect({ onSelect }: { onSelect?: () => void }) {
-  const points = usePickup()
+  const points = usePickup({ autoRefresh: true })
   const current = usePointId()
   if (points.isPending) return <Loading />
   if (points.isError) return <Failure error={points.error} retry={points.refetch} />
